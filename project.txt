@@ -1,0 +1,51 @@
+# I am building an e-commerce backend with Next.js API routes and Prisma ORM connected to Neon (PostgreSQL). Images will 
+be stored on Cloudinary.
+# For password, mention using bcrypt hashing but no implementation needed now.
+
+# For image uploads, mention Cloudinary usage but implementation will be done separately.
+
+# Prisma schema must be fully typed and ready for migration.
+
+# Output Prisma schema first, then Next.js API route examples in TypeScript.
+
+class User {
+  +UUID id
+  +string username
+  +string email
+  +string password
+  +bool is_admin
+}
+
+class Product {
+  +UUID id
+  +string name
+  +float price
+  +float cost_price
+  +string size
+  +string category
+  +string markname
+  +string stock_status
+  +float discount
+  +string gender
+  +int quantity
+}
+
+class Image {
+  +UUID id
+  +UUID product_id
+  +string image_url
+}
+
+class Wishlist {
+  +UUID id
+  +UUID user_id
+  +UUID product_id
+}
+
+
+User "1" --> "many" Wishlist
+Product "1" --> "many" Image
+Wishlist "1" --> "1" Product
+
+
+

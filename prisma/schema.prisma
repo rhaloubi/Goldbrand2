@@ -10,11 +10,47 @@ datasource db {
     url      = env("DATABASE_URL")
 }
 
-model Post {
-    id        Int      @id @default(autoincrement())
-    name      String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+model User {
+    id        String   @id @default(uuid()) @db.Uuid
+    username  String
+    email     String
+    password  String
+    is_admin  Boolean
 
-    @@index([name])
+    wishlists Wishlist[]
 }
+
+model Product {
+    id           String    @id @default(uuid()) @db.Uuid
+    name         String
+    price        Float
+    cost_price   Float
+    size         String
+    category     String
+    markname     String
+    stock_status String
+    discount     Float
+    gender       String
+    quantity     Int
+
+    images       Image[]
+    wishlists    Wishlist[]
+}
+
+model Image {
+    id          String   @id @default(uuid()) @db.Uuid
+    product_id  String   @db.Uuid
+    image_url   String
+
+    product     Product  @relation(fields: [product_id], references: [id], onDelete: Cascade)
+}
+
+model Wishlist {
+    id          String   @id @default(uuid()) @db.Uuid
+    user_id     String   @db.Uuid
+    product_id  String   @db.Uuid
+
+    user        User     @relation(fields: [user_id], references: [id])
+    product     Product  @relation(fields: [product_id], references: [id])
+}
+
