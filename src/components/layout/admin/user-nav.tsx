@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { LogOut, LayoutDashboard, User, Car, Plus } from "lucide-react";
-import { useSession } from "../../context/SessionContext";
+import { useSession } from "../../../context/SessionContext";
 import Cookies from "js-cookie";
 
 import {
@@ -15,9 +15,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "../../components/ui/dropdown-menu";
-import { Button } from "../../components/ui/button";
-import { Avatar, AvatarFallback } from "../../components/ui/avatar";
+} from "../../ui/dropdown-menu";
+import { Button } from "../../ui/button";
+import { Avatar, AvatarFallback } from "../../ui/avatar";
 
 export function UserNav() {
   const router = useRouter();

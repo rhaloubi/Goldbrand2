@@ -15,7 +15,7 @@ interface VerifyResponse {
     id: number;
     username: string;
     email: string;
-    isActive: boolean;
+    is_admin: boolean;
     createdAt: string;
     updatedAt: string;
   };

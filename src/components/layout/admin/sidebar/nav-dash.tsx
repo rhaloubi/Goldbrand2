@@ -1,4 +1,3 @@
-"use client";
 
 import Link from "next/link";
 import { BarChart3, Car,Plus } from "lucide-react";

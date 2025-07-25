@@ -67,7 +67,7 @@ export function LoginForm() {
           email,
         });
         
-        void router.push("/admin/cars");
+        void router.push("/admin/dashboard");
       } else {
         setError(data.message ?? "Login failed");
       }
@@ -145,4 +145,4 @@ export function LoginForm() {
       </div>
     </div>
   );
-} 
+}
