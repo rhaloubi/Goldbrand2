@@ -8,7 +8,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "../../components/ui/collapsible";
+} from "../../../ui/collapsible";
 import {
   SidebarGroup,
   SidebarMenu,
@@ -18,7 +18,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarGroupLabel,
-} from "../../components/ui/sidebar";
+} from "../../../ui/sidebar";
 
 interface NavItem {
   title: string;

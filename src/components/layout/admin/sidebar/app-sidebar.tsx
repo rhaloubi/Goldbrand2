@@ -1,17 +1,17 @@
 "use client";
 
 import { Settings, UserPen, KeyRound } from "lucide-react";
-import { useSession } from "../../context/SessionContext";
-import { NavMain } from "../../components/sidebar/nav-main";
-import { NavUser } from "../../components/sidebar/nav-user";
+import { useSession } from "../../../../context/SessionContext";
+import { NavMain } from "./nav-main";
+import { NavUser } from "./nav-user";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-} from "../../components/ui/sidebar";
-import { SidebarNav } from "../../components/sidebar/nav-dash";
+} from "../../../ui/sidebar";
+import { SidebarNav } from "./nav-dash";
 
 const data = {
   others: [
