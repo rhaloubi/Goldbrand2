@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { uploadImage } from '../utils/cloudinary';
 import { verifyToken, extractTokenFromHeader } from '../utils/auth';
 
+
 const verifyAdmin = async (headers: { authorization?: string }) => {
   try {
     const token = extractTokenFromHeader(headers.authorization);
@@ -155,5 +156,78 @@ export const getProduct = async (productId: string) => {
   } catch (error) {
     console.error('Get product error:', error);
     return NextResponse.json({ success: false, message: 'Internal server error', error: error instanceof Error ? error.message : 'Unknown error' }, { status: 500 });
+  }
+};
+//add image
+export const addImages = async (id: string, files: Express.Multer.File[]) => {
+  try {
+    const imagePromises = files.map(async (file) => {
+      const base64 = file.buffer.toString('base64');
+      const dataUri = `data:${file.mimetype};base64,${base64}`;
+      const imageUrl = await uploadImage(dataUri);
+      return db.image.create({
+        data: {
+          product_id: id,
+          image_url: imageUrl,
+        },
+      });
+    });
+
+    const images = await Promise.all(imagePromises);
+    return NextResponse.json({ success: true, data: images }, { status: 201 });
+  } catch (error) {
+    console.error('Add images error:', error);
+    return NextResponse.json(
+      { 
+        success: false, 
+        message: 'Failed to add images', 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      }, 
+      { status: 500 }
+    );
+  }
+};
+
+// Delete product image
+export const deleteImage = async (productId: string, imageId: string) => {
+  try {
+    const image = await db.image.findFirst({
+      where: {
+        id: imageId,
+        product_id: productId
+      }
+    });
+
+    if (!image) {
+      return NextResponse.json(
+        { success: false, message: 'Image not found' },
+        { status: 404 }
+      );
+    }
+
+    // Extract public ID from Cloudinary URL
+    const publicId = image.image_url.split('/').pop()?.split('.')[0];
+    if (publicId) {
+      await deleteImage(publicId);  // Call the utility function
+    }
+
+    await db.image.delete({
+      where: { id: imageId }
+    });
+
+    return NextResponse.json(
+      { success: true, message: 'Image deleted successfully' },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error('Delete image error:', error);
+    return NextResponse.json(
+      { 
+        success: false, 
+        message: 'Failed to delete image', 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      }, 
+      { status: 500 }
+    );
   }
 };

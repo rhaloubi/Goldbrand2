@@ -1,224 +1,761 @@
-"use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { CarsList } from "../../../../components/product/cars-list";
-import { Button } from "../../../../components/ui/button";
-import { Plus } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "../../../../components/ui/card";
-import { Toaster, toast } from "sonner";
-import { Input } from "../../../../components/ui/input";
-import { Label } from "../../../../components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../../../components/ui/select";
+// view details : 
+"use client"
 
-interface Car {
-  id: number;
-  brand: string;
-  model: string;
-  year: number;
-  pricePerDay: string;
-  fuelType: string;
-  transmission: string;
-  hasAC: boolean;
-  seats: number;
-  luggageCapacity: number;
-  doors: number;
-  isAvailable: boolean;
-  description: string;
-  createdAt: string;
-  updatedAt: string;
-  Images: {
-    id: number;
-    url: string;
-    carId: number;
-    createdAt: string;
-    updatedAt: string;
-  }[];
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import axios from "axios"
+import Cookies from "js-cookie"
+import { toast, Toaster } from "sonner"
+import { use } from "react"
+import { CarImageGallery } from "../../../../../components/cars/car-image-gallery"
+import { CarDetailsSection } from "../../../../../components/cars/car-details-section"
+import { Button } from "../../../../../components/ui/button"
+import { ArrowLeft } from "lucide-react"
+
+interface CarImage {
+  id: number
+  url: string
+  carId: number
+  createdAt: string
+  updatedAt: string
+}
+
+interface CarData {
+  id: number
+  brand: string
+  model: string
+  year: number
+  pricePerDay: string
+  fuelType: string
+  transmission: string
+  hasAC: boolean
+  seats: number
+  luggageCapacity: number
+  doors: number
+  isAvailable: boolean
+  description: string
+  createdAt: string
+  updatedAt: string
+  images: CarImage[]
 }
 
 interface ApiResponse {
-  success: boolean;
-  data: Car[];
+  success: boolean
+  data: CarData
 }
 
-interface PriceRange {
-  label: string;
-  value: string;
-  min?: number;
-  max?: number;
+interface PageProps {
+  params: Promise<{ id: string }>
 }
 
-const PRICE_RANGES: PriceRange[] = [
-  { label: "Tous les prix", value: "all" },
-  { label: "0-250 MAD", value: "0-250", min: 0, max: 250 },
-  { label: "251-500 MAD", value: "251-500", min: 251, max: 500 },
-  { label: "501-1000 MAD", value: "501-1000", min: 501, max: 1000 },
-  { label: "1001+ MAD", value: "1001+", min: 1001, max: 99999 },
-];
+export default function CarDetailPage({ params }: PageProps) {
+  const { id: carId } = use(params)
+  const router = useRouter()
+  const [carData, setCarData] = useState<CarData | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isUpdating, setIsUpdating] = useState(false)
 
-export default function CarsPage() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [cars, setCars] = useState<Car[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedPriceRange, setSelectedPriceRange] = useState<string>("all");
+  useEffect(() => {
+    void fetchCarData()
+  }, [carId])
 
-  const fetchCars = useCallback(async () => {
+  const fetchCarData = async () => {
     try {
-      setLoading(true);
-      const response = await fetch("/api/cars");
-      const data = (await response.json()) as ApiResponse;
-      if (data.success) {
-        setCars(data.data);
+      const response = await axios.get<ApiResponse>(`/api/cars/${carId}`)
+      if (response.data.success) {
+        setCarData(response.data.data)
       }
     } catch (error) {
-      console.error("Failed to fetch cars:", error);
-      toast.error("Failed to fetch cars");
+      console.error('Error fetching car:', error)
+      toast.error('Failed to load car details')
     } finally {
-      setLoading(false);
+      setIsLoading(false)
     }
-  }, []);
+  }
 
-  // Check for new car added
-  useEffect(() => {
-    const newCarAdded = searchParams.get('newCar');
-    if (newCarAdded === 'true') {
-      toast.success('New car added successfully');
+  const handleAddImages = async (files: File[]) => {
+    if (!carData) return
+
+    try {
+      const token = Cookies.get('authToken')
+      if (!token) throw new Error('Authentication token not found')
+
+      const formData = new FormData()
+      files.forEach((file) => {
+        formData.append('images', file)
+      })
+
+      await axios.post(`/api/cars/${carId}/images`, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data',
+        }
+      })
+
+      await fetchCarData()
+      toast.success('Images added successfully')
+    } catch (error) {
+      console.error('Error adding images:', error)
+      toast.error('Failed to add images')
+      throw error
     }
-  }, [searchParams]);
+  }
 
-  useEffect(() => {
-    void fetchCars();
-  }, [fetchCars]);
+  const handleDeleteImage = async (imageId: number) => {
+    if (!carData) return
 
-  const handleCarDeleted = () => {
-    void fetchCars();
-  };
+    try {
+      const token = Cookies.get('authToken')
+      if (!token) throw new Error('Authentication token not found')
 
-  const handleAddCar = () => {
-    router.push('/admin/cars/add');
-  };
+      await axios.delete(`/api/cars/${carId}/images/${imageId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
 
-  const handlePriceRangeChange = (value: string) => {
-    setSelectedPriceRange(value);
-  };
+      await fetchCarData()
+      toast.success('Image deleted successfully')
+    } catch (error) {
+      console.error('Error deleting image:', error)
+      toast.error('Failed to delete image')
+      throw error
+    }
+  }
 
-  const getPriceRangeValues = () => {
-    const range = PRICE_RANGES.find(range => range.value === selectedPriceRange);
-    if (!range || !range.min || !range.max) return null;
-    return { min: range.min, max: range.max };
-  };
+  const handleToggleAvailability = async () => {
+    if (!carData) return
+    setIsUpdating(true)
+
+    try {
+      const token = Cookies.get('authToken')
+      if (!token) throw new Error('Authentication token not found')
+
+      await axios.patch(`/api/cars/${carId}/toggle-availability`, {}, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      await fetchCarData()
+      toast.success(`Car is now ${carData.isAvailable ? 'unavailable' : 'available'}`)
+    } catch (error) {
+      console.error('Error updating availability:', error)
+      toast.error('Failed to update availability')
+    } finally {
+      setIsUpdating(false)
+    }
+  }
+
+  const handleDeleteCar = async () => {
+    if (!carData) return
+    setIsDeleting(true)
+
+    try {
+      const token = Cookies.get('authToken')
+      if (!token) throw new Error('Authentication token not found')
+
+      await axios.delete(`/api/cars/${carId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      toast.success('Car deleted successfully')
+      router.push('/admin/cars')
+    } catch (error) {
+      console.error('Error deleting car:', error)
+      toast.error('Failed to delete car')
+      setIsDeleting(false)
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    )
+  }
+
+  if (!carData) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen">
+        <h1 className="text-2xl font-bold mb-4">Car not found</h1>
+        <button onClick={() => router.push('/admin/cars')}>Back to Cars</button>
+      </div>
+    )
+  }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="max-w-7xl mx-auto p-4 lg:p-6">
       <Toaster position="top-right" expand={true} richColors />
-      {/* Header Content */}
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">Cars Management</h1>
-          <p className="text-sm sm:text-base lg:text-xl text-muted-foreground mt-2">
-            Manage your car listings and availability with detailed information.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          <Card className="sm:p-1">
-            <CardHeader className="pb-1 sm:pb-2 space-y-0 p-4 sm:p-6">
-              <CardTitle className="text-xs sm:text-sm font-medium">Total Cars</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
-              <div className="text-xl sm:text-2xl font-bold">{cars.length}</div>
-              <p className="text-[10px] sm:text-xs text-muted-foreground">Available cars</p>
-            </CardContent>
-          </Card>
-
-          <Card className="sm:p-1">
-            <CardHeader className="pb-1 sm:pb-2 space-y-0 p-4 sm:p-6">
-              <CardTitle className="text-xs sm:text-sm font-medium">Available Cars</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
-              <div className="text-xl sm:text-2xl font-bold">
-                {cars.filter(car => car.isAvailable).length}
-              </div>
-              <p className="text-[10px] sm:text-xs text-muted-foreground">Ready to rent</p>
-            </CardContent>
-          </Card>
-
-          <Card className="sm:col-span-2 lg:col-span-1 sm:p-1">
-            <CardHeader className="pb-1 sm:pb-2 space-y-0 p-4 sm:p-6">
-              <CardTitle className="text-xs sm:text-sm font-medium">Average Price</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
-              <div className="text-xl sm:text-2xl font-bold">
-                {Math.round(cars.reduce((acc, car) => acc + parseFloat(car.pricePerDay), 0) / cars.length || 0)} MAD
-              </div>
-              <p className="text-[10px] sm:text-xs text-muted-foreground">Per day</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="flex justify-end">
-          <Button onClick={handleAddCar} className="w-full sm:w-auto">
-            <Plus className="w-4 h-4 mr-2" />
-            Add New Car
-          </Button>
-        </div>
-
-        {/* Search and Filter Controls */}
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="search">Search Cars</Label>
-            <Input
-              id="search"
-              placeholder="Search by brand or model..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="max-w-sm"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="price-range">Price Range</Label>
-            <Select value={selectedPriceRange} onValueChange={handlePriceRangeChange}>
-              <SelectTrigger id="price-range" className="max-w-sm">
-                <SelectValue placeholder="Select price range" />
-              </SelectTrigger>
-              <SelectContent>
-                {PRICE_RANGES.map((range) => (
-                  <SelectItem key={range.value} value={range.value}>
-                    {range.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+      <div className="flex items-center gap-4 mb-6">
+        <Button
+          variant="ghost"
+          className="group relative p-2"
+          onClick={() => router.push('/admin/cars')}
+        >
+          <ArrowLeft className="h-5 w-5" />
+          <span className="absolute left-10 bg-secondary text-secondary-foreground text-sm px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+            Back to Cars
+          </span>
+        </Button>
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">
+          {carData.brand} {carData.model}
+        </h1>
       </div>
-
-      {loading ? (
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      ) : (
-        <div className="-mx-4 sm:mx-0">
-          <CarsList 
-            cars={cars} 
-            onCarDeleted={handleCarDeleted}
-            searchQuery={searchQuery}
-            priceRange={getPriceRangeValues()}
-          />
-        </div>
-      )}
-
-      <div className="text-center text-sm text-muted-foreground">
-        <p>Car data is updated in real-time. Last updated: {new Date().toLocaleDateString()}</p>
+      <div className="grid lg:grid-cols-2 gap-8">
+        <CarImageGallery
+          images={carData.images || []}
+          onAddImages={handleAddImages}
+          onDeleteImage={handleDeleteImage}
+        />
+        <CarDetailsSection
+          {...carData}
+          onEdit={() => router.push(`/admin/cars/${carData.id}/edit`)}
+          onToggleAvailability={handleToggleAvailability}
+          onDelete={handleDeleteCar}
+          isUpdating={isUpdating}
+          isDeleting={isDeleting}
+        />
       </div>
     </div>
-  );
+  )
+}
+// car-image-gallery.tsx : 
+"use client"
+
+import { useState, useEffect } from "react"
+import Image from "next/image"
+import { Plus, Trash2, ImagePlus, X, Loader2 } from "lucide-react"
+import { Button } from "../ui/button"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog"
+import { toast } from "sonner"
+
+const MAX_IMAGES = 10
+
+interface CarImage {
+  id: number
+  url: string
+  carId: number
+  createdAt: string
+  updatedAt: string
+}
+
+interface CarImageGalleryProps {
+  images: CarImage[]
+  onAddImages: (files: File[]) => Promise<void>
+  onDeleteImage: (imageId: number) => Promise<void>
+}
+
+export function CarImageGallery({ images, onAddImages, onDeleteImage }: CarImageGalleryProps) {
+  const [isAddImageOpen, setIsAddImageOpen] = useState(false)
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+  const [previewUrls, setPreviewUrls] = useState<string[]>([])
+  const [isUploading, setIsUploading] = useState(false)
+  const [isDeletingId, setIsDeletingId] = useState<number | null>(null)
+
+  const remainingSlots = MAX_IMAGES - images.length
+
+  // Cleanup URLs when component unmounts or dialog closes
+  useEffect(() => {
+    return () => {
+      previewUrls.forEach(url => {
+        if (url) URL.revokeObjectURL(url)
+      })
+    }
+  }, [previewUrls])
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = e.target.files
+    if (!fileList) return
+
+    const files = Array.from(fileList)
+    const totalSelected = selectedFiles.length + files.length
+
+    if (totalSelected > remainingSlots) {
+      toast.error(`You can only add ${remainingSlots} more image${remainingSlots === 1 ? '' : 's'}`)
+      return
+    }
+
+    // Create URLs for preview
+    const newUrls = files.map(file => URL.createObjectURL(file))
+    
+    setSelectedFiles(prev => [...prev, ...files])
+    setPreviewUrls(prev => [...prev, ...newUrls])
+
+    // Reset the input value to allow selecting the same file(s) again
+    e.target.value = ''
+  }
+
+  const handleRemovePreview = (index: number) => {
+    const url = previewUrls[index]
+    if (url) {
+      URL.revokeObjectURL(url)
+    }
+    setSelectedFiles(prev => prev.filter((_, i) => i !== index))
+    setPreviewUrls(prev => prev.filter((_, i) => i !== index))
+  }
+
+  const handleUpload = async () => {
+    try {
+      setIsUploading(true)
+      await onAddImages(selectedFiles)
+      // Clear previews after successful upload
+      previewUrls.forEach(url => {
+        if (url) URL.revokeObjectURL(url)
+      })
+      setSelectedFiles([])
+      setPreviewUrls([])
+      setIsAddImageOpen(false)
+    } catch (error) {
+      console.error('Error uploading images:', error)
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
+  const handleDialogClose = () => {
+    previewUrls.forEach(url => {
+      if (url) URL.revokeObjectURL(url)
+    })
+    setSelectedFiles([])
+    setPreviewUrls([])
+    setIsAddImageOpen(false)
+  }
+
+  const handleDeleteImage = async (imageId: number) => {
+    try {
+      setIsDeletingId(imageId)
+      await onDeleteImage(imageId)
+    } finally {
+      setIsDeletingId(null)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Main Image */}
+      <div className="relative aspect-video rounded-lg overflow-hidden border">
+        {images && images.length > 0 && images[0] ? (
+          <Image
+            src={images[0].url}
+            alt="Main car image"
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 50vw"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
+            No image available
+          </div>
+        )}
+      </div>
+
+      {/* Thumbnails and Image Management */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-medium">Images ({images?.length || 0})</h3>
+            <p className="text-xs text-muted-foreground">
+              {remainingSlots} slot{remainingSlots === 1 ? '' : 's'} remaining
+            </p>
+          </div>
+          <Dialog open={isAddImageOpen} onOpenChange={setIsAddImageOpen}>
+            <DialogTrigger asChild>
+              <Button 
+                size="sm" 
+                variant="outline"
+                disabled={remainingSlots === 0}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Image
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add New Images</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div className="border-2 border-dashed rounded-lg p-4">
+                  <input
+                    type="file"
+                    id="image-upload"
+                    multiple
+                    accept="image/png,image/jpeg"
+                    className="hidden"
+                    onChange={handleImageSelect}
+                    disabled={isUploading}
+                  />
+                  
+                  {previewUrls.length > 0 ? (
+                    <>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {previewUrls.map((url, index) => (
+                          <div key={url} className="relative group aspect-square">
+                            <Image
+                              src={url}
+                              alt={`New image ${index + 1}`}
+                              fill
+                              className="rounded-lg object-cover"
+                              sizes="(max-width: 768px) 33vw, 16vw"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePreview(index)}
+                              className="absolute top-2 right-2 p-1.5 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                              disabled={isUploading}
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      
+                      {selectedFiles.length < remainingSlots && (
+                        <div className="mt-4 flex justify-center">
+                          <Button 
+                            type="button"
+                            variant="outline"
+                            onClick={() => document.getElementById('image-upload')?.click()}
+                            className="w-full"
+                            disabled={isUploading}
+                          >
+                            <ImagePlus className="h-4 w-4 mr-2" />
+                            Add more images
+                          </Button>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="text-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <ImagePlus className="h-8 w-8 text-muted-foreground" />
+                        <p className="text-sm font-medium">Drop your images here</p>
+                        <p className="text-xs text-muted-foreground">
+                          PNG or JPG (max. 5MB) • {remainingSlots} slot{remainingSlots === 1 ? '' : 's'} available
+                        </p>
+                        <Button 
+                          type="button"
+                          variant="secondary" 
+                          size="sm"
+                          onClick={() => document.getElementById('image-upload')?.click()}
+                          disabled={isUploading}
+                        >
+                          Select images
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="flex justify-end space-x-2">
+                  <Button 
+                    variant="outline" 
+                    onClick={handleDialogClose}
+                    disabled={isUploading}
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    onClick={handleUpload}
+                    disabled={selectedFiles.length === 0 || isUploading}
+                  >
+                    {isUploading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Uploading...
+                      </>
+                    ) : (
+                      'Upload Images'
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="grid grid-cols-4 gap-2">
+          {images?.map((image, index) => (
+            <div key={image.id} className="relative group">
+              <div className="relative aspect-square rounded-md overflow-hidden border-2 border-gray-200 hover:border-gray-300 transition-colors">
+                <Image
+                  src={image.url}
+                  alt={`Car image ${index + 1}`}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 25vw, 12vw"
+                />
+                {isDeletingId === image.id && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                    <Loader2 className="h-4 w-4 animate-spin text-white" />
+                  </div>
+                )}
+              </div>
+
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="absolute -top-2 -right-2 w-6 h-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                    disabled={isDeletingId === image.id}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete Image</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to delete this image? This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={isDeletingId === image.id}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction 
+                      onClick={() => handleDeleteImage(image.id)}
+                      disabled={isDeletingId === image.id}
+                    >
+                      Delete
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+} 
+// car-details-section.tsx : 
+"use client"
+
+import { Calendar, Fuel, Settings, Users, Luggage, DoorOpen, CheckCircle, XCircle, Trash2 } from "lucide-react"
+import { Button } from "../ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card"
+import { Badge } from "../ui/badge"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog"
+
+interface CarDetailsProps {
+  id: number
+  brand: string
+  model: string
+  year: number
+  pricePerDay: string
+  fuelType: string
+  transmission: string
+  hasAC: boolean
+  seats: number
+  luggageCapacity: number
+  doors: number
+  isAvailable: boolean
+  description: string
+  createdAt: string
+  updatedAt: string
+  onEdit: () => void
+  onToggleAvailability: () => void
+  onDelete: () => void
+  isUpdating: boolean
+  isDeleting: boolean
+}
+
+export function CarDetailsSection({
+  id,
+  brand,
+  model,
+  year,
+  pricePerDay,
+  fuelType,
+  transmission,
+  hasAC,
+  seats,
+  luggageCapacity,
+  doors,
+  isAvailable,
+  description,
+  createdAt,
+  updatedAt,
+  onEdit,
+  onToggleAvailability,
+  onDelete,
+  isUpdating,
+  isDeleting
+}: CarDetailsProps) {
+  const formatPrice = (price: string) => {
+    return `${Number.parseFloat(price).toFixed(2)} MAD`
+  }
+
+  const capitalizeFirst = (str: string) => {
+    return str.charAt(0).toUpperCase() + str.slice(1)
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">
+              {brand} {model}
+            </h1>
+            <p className="text-sm text-gray-500">Admin Dashboard - Car Management</p>
+          </div>
+          <Badge variant={isAvailable ? "default" : "secondary"}>
+            {isAvailable ? (
+              <>
+                <CheckCircle className="w-3 h-3 mr-1" />
+                Available
+              </>
+            ) : (
+              <>
+                <XCircle className="w-3 h-3 mr-1" />
+                Unavailable
+              </>
+            )}
+          </Badge>
+        </div>
+        <div className="flex items-center space-x-4 text-gray-600">
+          <div className="flex items-center">
+            <Calendar className="w-4 h-4 mr-1" />
+            {year}
+          </div>
+          <div className="text-2xl font-bold text-primary">{formatPrice(pricePerDay)}/day</div>
+        </div>
+      </div>
+
+      {/* Description */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Description</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-gray-700">{description}</p>
+        </CardContent>
+      </Card>
+
+      {/* Specifications */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Specifications</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex items-center space-x-2">
+              <Fuel className="w-4 h-4 text-gray-500" />
+              <span className="text-sm text-gray-600">Fuel Type:</span>
+              <span className="font-medium">{capitalizeFirst(fuelType)}</span>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Settings className="w-4 h-4 text-gray-500" />
+              <span className="text-sm text-gray-600">Transmission:</span>
+              <span className="font-medium">{capitalizeFirst(transmission)}</span>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Users className="w-4 h-4 text-gray-500" />
+              <span className="text-sm text-gray-600">Seats:</span>
+              <span className="font-medium">{seats}</span>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <DoorOpen className="w-4 h-4 text-gray-500" />
+              <span className="text-sm text-gray-600">Doors:</span>
+              <span className="font-medium">{doors}</span>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Luggage className="w-4 h-4 text-gray-500" />
+              <span className="text-sm text-gray-600">Luggage:</span>
+              <span className="font-medium">{luggageCapacity} bags</span>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <span className="text-sm text-gray-600">Air Conditioning:</span>
+              <span className="font-medium">{hasAC ? "Yes" : "No"}</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Action Buttons */}
+      <div className="space-y-3">
+        <Button 
+          className="w-full" 
+          size="lg"
+          onClick={onEdit}
+        >
+          <Settings className="w-4 h-4 mr-2" />
+          Edit Car Details
+        </Button>
+        <div className="grid grid-cols-2 gap-3">
+          <Button 
+            variant="outline" 
+            size="lg"
+            onClick={onToggleAvailability}
+            disabled={isUpdating}
+          >
+            {isUpdating ? "Updating..." : isAvailable ? "Mark Unavailable" : "Mark Available"}
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" size="lg" disabled={isDeleting}>
+                <Trash2 className="w-4 h-4 mr-2" />
+                {isDeleting ? "Deleting..." : "Delete Car"}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Car</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete this car? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={onDelete}>Delete</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </div>
+
+      {/* Additional Info */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="text-xs text-gray-500 space-y-1">
+            <p>Car ID: {id}</p>
+            <p>Listed: {new Date(createdAt).toLocaleDateString()}</p>
+            <p>Last Updated: {new Date(updatedAt).toLocaleDateString()}</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
 } 
