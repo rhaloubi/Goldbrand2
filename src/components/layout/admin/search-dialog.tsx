@@ -16,10 +16,10 @@ const items = [
     name: "Dashboard",
   },
   {
-    name: "Cars",
+    name: "Products",
   },
   {
-    name: "Cars/Add",
+    name: "Products/Add",
   },
   {
     name: "Change-Password",

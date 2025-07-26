@@ -89,10 +89,10 @@ export function ProductDetailsSection({
             {markname}
           </div>
           <div className="text-2xl font-bold text-primary">
-            ${formatPrice(calculateDiscountedPrice(price, discount))}
+          {formatPrice(calculateDiscountedPrice(price, discount))}dh
             {discount > 0 && (
               <span className="ml-2 text-sm line-through text-gray-500">
-                ${formatPrice(price)}
+                {formatPrice(price)}dh
               </span>
             )}
           </div>
@@ -147,11 +147,11 @@ export function ProductDetailsSection({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm font-medium">Regular Price</p>
-              <p className="text-2xl font-bold">${formatPrice(price)}</p>
+              <p className="text-2xl font-bold">{formatPrice(price)}dh</p>
             </div>
             <div>
               <p className="text-sm font-medium">Cost Price</p>
-              <p className="text-2xl font-bold">${formatPrice(cost_price)}</p>
+              <p className="text-2xl font-bold">{formatPrice(cost_price)}dh</p>
             </div>
             <div>
               <p className="text-sm font-medium">Discount</p>
@@ -160,7 +160,7 @@ export function ProductDetailsSection({
             <div>
               <p className="text-sm font-medium">Final Price</p>
               <p className="text-2xl font-bold text-green-600">
-                ${formatPrice(calculateDiscountedPrice(price, discount))}
+                {formatPrice(calculateDiscountedPrice(price, discount))}dh
               </p>
             </div>
           </div>

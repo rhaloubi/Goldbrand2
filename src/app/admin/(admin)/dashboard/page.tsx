@@ -79,7 +79,7 @@ export default async function DashboardPage() {
         />
         <DashboardCard
           title="Total Value"
-          value={`$${totalValue.toFixed(2)}`}
+          value={`${totalValue.toFixed(2)}dh`}
           icon={<ShoppingCart className="h-4 w-4 text-muted-foreground" />}
         />
         <DashboardCard

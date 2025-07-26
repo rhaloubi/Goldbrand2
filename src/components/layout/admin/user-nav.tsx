@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { LogOut, LayoutDashboard, User, Car, Plus } from "lucide-react";
+import { LogOut, LayoutDashboard, User, Package2, Plus } from "lucide-react";
 import { useSession } from "../../../context/SessionContext";
 import Cookies from "js-cookie";
 
@@ -34,10 +34,10 @@ export function UserNav() {
             void router.push("/admin/dashboard");
             break;
           case "g":
-            void router.push("/admin/cars");
+            void router.push("/admin/products");
             break;
           case "h":
-            void router.push("/admin/cars/add");
+            void router.push("/admin/products/add");
             break;
           case "z":
             void handleLogout();
@@ -103,14 +103,14 @@ export function UserNav() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem onClick={() => void router.push("/admin/cars")}>
-            <Car className="mr-2 h-4 w-4" />
-            <span>Cars</span>
+          <DropdownMenuItem onClick={() => void router.push("/admin/products")}>
+            <Package2 className="mr-2 h-4 w-4" />
+            <span>Products</span>
             <DropdownMenuShortcut>⇧⌘G</DropdownMenuShortcut>
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => void router.push("/admin/cars/add")}>
+          <DropdownMenuItem onClick={() => void router.push("/admin/products/add")}>
             <Plus className="mr-2 h-4 w-4" />
-            <span>Add Car</span>
+            <span>Add Product</span>
             <DropdownMenuShortcut>⇧⌘H</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup>

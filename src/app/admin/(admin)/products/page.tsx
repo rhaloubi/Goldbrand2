@@ -50,10 +50,10 @@ interface PriceRange {
 
 const PRICE_RANGES: PriceRange[] = [
   { label: "All Prices", value: "all" },
-  { label: "$0-$50", value: "0-50", min: 0, max: 50 },
-  { label: "$51-$100", value: "51-100", min: 51, max: 100 },
-  { label: "$101-$200", value: "101-200", min: 101, max: 200 },
-  { label: "$201+", value: "201+", min: 201, max: 99999 },
+  { label: "0-250dh", value: "0-250dh", min: 0, max: 250 },
+  { label: "251-500dh", value: "251-500dh", min: 251, max: 500 },
+  { label: "501-1000dh", value: "501-1000dh", min: 501, max: 1000 },
+  { label: "+1000dh", value: "+1000dh", min: 1001, max: 99999 },
 ];
 
 export default function ProductsPage() {
@@ -149,7 +149,7 @@ export default function ProductsPage() {
             </CardHeader>
             <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
               <div className="text-xl sm:text-2xl font-bold">
-                ${(products.reduce((acc, product) => acc + product.price, 0) / products.length || 0).toFixed(2)}
+                {(products.reduce((acc, product) => acc + product.price, 0) / products.length || 0).toFixed(2)}DH
               </div>
               <p className="text-[10px] sm:text-xs text-muted-foreground">Per product</p>
             </CardContent>

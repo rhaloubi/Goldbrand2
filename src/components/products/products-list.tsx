@@ -36,6 +36,7 @@ import { Toaster, toast } from "sonner";
 import axios from "axios";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface Product {
   id: string;
@@ -71,6 +72,8 @@ export function ProductsList({ products, onProductDeleted, searchQuery, priceRan
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   const filteredProducts = useMemo(() => {
     return products
@@ -87,6 +90,12 @@ export function ProductsList({ products, onProductDeleted, searchQuery, priceRan
       })
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [products, searchQuery, priceRange]);
+
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   const handleDelete = async (product: Product) => {
     setSelectedProduct(product);
@@ -146,7 +155,7 @@ export function ProductsList({ products, onProductDeleted, searchQuery, priceRan
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredProducts.map((product) => (
+              {paginatedProducts.map((product) => (
                 <TableRow key={product.id}>
                   <TableCell>
                     <div className="relative h-16 w-24 overflow-hidden rounded-md">
@@ -176,7 +185,7 @@ export function ProductsList({ products, onProductDeleted, searchQuery, priceRan
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>${product.price.toFixed(2)}</TableCell>
+                  <TableCell>{product.price.toFixed(2)}dh</TableCell>
                   <TableCell className="capitalize">{product.category}</TableCell>
                   <TableCell>{product.size}</TableCell>
                   <TableCell>{product.quantity}</TableCell>
@@ -227,6 +236,31 @@ export function ProductsList({ products, onProductDeleted, searchQuery, priceRan
             </TableBody>
           </Table>
         </div>
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between p-4 border-t">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+            >
+              <ChevronLeft className="h-4 w-4 mr-2" />
+              Previous
+            </Button>
+            <div className="text-sm text-muted-foreground">
+              Page {currentPage} of {totalPages}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+            >
+              Next
+              <ChevronRight className="h-4 w-4 ml-2" />
+            </Button>
+          </div>
+        )}
       </CardContent>
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>

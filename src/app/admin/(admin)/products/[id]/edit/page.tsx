@@ -201,21 +201,13 @@ export default function EditProductPage({ params }: PageProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="category">Category</Label>
-                  <Select 
-                    value={formData.category}
-                    onValueChange={(value) => handleSelectChange(value, 'category')}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="rings">Rings</SelectItem>
-                      <SelectItem value="necklaces">Necklaces</SelectItem>
-                      <SelectItem value="bracelets">Bracelets</SelectItem>
-                      <SelectItem value="earrings">Earrings</SelectItem>
-                      <SelectItem value="watches">Watches</SelectItem>
-                    </SelectContent>
-                  </Select>
+                   <Input 
+                  id="category" 
+                  placeholder="T-shirt" 
+                  required 
+                  value={formData.category}
+                  onChange={handleInputChange}
+                />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="markname">Brand</Label>

@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { BarChart3, Car,Plus } from "lucide-react";
+import { BarChart3, Package2, Plus } from "lucide-react";
 
 import {
   SidebarGroup,
@@ -31,22 +31,22 @@ export function SidebarNav() {
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
               <Link
-                href="/admin/cars"
+                href="/admin/products"
                 className="hover:bg-zinc-300 dark:hover:bg-zinc-800 text-base py-3"
               >
-                <Car className="size-5" />
-                <span>Cars</span>
+                <Package2 className="size-5" />
+                <span>Products</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
               <Link
-                href="/admin/cars/add"
+                href="/admin/products/add"
                 className="hover:bg-zinc-300 dark:hover:bg-zinc-800 text-base py-3"
               >
                 <Plus className="size-5" />
-                <span>Add Cars</span>
+                <span>Add Product</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

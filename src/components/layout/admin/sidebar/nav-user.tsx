@@ -7,7 +7,7 @@ import {
   ChevronsUpDown,
   UserPen,
   LogOut,
-  Car,
+  Package2,
   Plus,
 } from "lucide-react";
 import Cookies from "js-cookie";
@@ -129,15 +129,15 @@ export function NavUser({ user }: NavUserProps) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link href="/admin/cars">
-                  <Car className="mr-2 h-4 w-4" />
-                  Cars
+                <Link href="/admin/products">
+                  <Package2 className="mr-2 h-4 w-4" />
+                  Products
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href="/admin/cars/add">
+                <Link href="/admin/products/add">
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Car
+                  Add Product
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
