@@ -1,0 +1,224 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CarsList } from "../../../../components/product/cars-list";
+import { Button } from "../../../../components/ui/button";
+import { Plus } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "../../../../components/ui/card";
+import { Toaster, toast } from "sonner";
+import { Input } from "../../../../components/ui/input";
+import { Label } from "../../../../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../../components/ui/select";
+
+interface Car {
+  id: number;
+  brand: string;
+  model: string;
+  year: number;
+  pricePerDay: string;
+  fuelType: string;
+  transmission: string;
+  hasAC: boolean;
+  seats: number;
+  luggageCapacity: number;
+  doors: number;
+  isAvailable: boolean;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  Images: {
+    id: number;
+    url: string;
+    carId: number;
+    createdAt: string;
+    updatedAt: string;
+  }[];
+}
+
+interface ApiResponse {
+  success: boolean;
+  data: Car[];
+}
+
+interface PriceRange {
+  label: string;
+  value: string;
+  min?: number;
+  max?: number;
+}
+
+const PRICE_RANGES: PriceRange[] = [
+  { label: "Tous les prix", value: "all" },
+  { label: "0-250 MAD", value: "0-250", min: 0, max: 250 },
+  { label: "251-500 MAD", value: "251-500", min: 251, max: 500 },
+  { label: "501-1000 MAD", value: "501-1000", min: 501, max: 1000 },
+  { label: "1001+ MAD", value: "1001+", min: 1001, max: 99999 },
+];
+
+export default function CarsPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [cars, setCars] = useState<Car[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedPriceRange, setSelectedPriceRange] = useState<string>("all");
+
+  const fetchCars = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("/api/cars");
+      const data = (await response.json()) as ApiResponse;
+      if (data.success) {
+        setCars(data.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch cars:", error);
+      toast.error("Failed to fetch cars");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Check for new car added
+  useEffect(() => {
+    const newCarAdded = searchParams.get('newCar');
+    if (newCarAdded === 'true') {
+      toast.success('New car added successfully');
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    void fetchCars();
+  }, [fetchCars]);
+
+  const handleCarDeleted = () => {
+    void fetchCars();
+  };
+
+  const handleAddCar = () => {
+    router.push('/admin/cars/add');
+  };
+
+  const handlePriceRangeChange = (value: string) => {
+    setSelectedPriceRange(value);
+  };
+
+  const getPriceRangeValues = () => {
+    const range = PRICE_RANGES.find(range => range.value === selectedPriceRange);
+    if (!range || !range.min || !range.max) return null;
+    return { min: range.min, max: range.max };
+  };
+
+  return (
+    <div className="w-full space-y-6">
+      <Toaster position="top-right" expand={true} richColors />
+      {/* Header Content */}
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">Cars Management</h1>
+          <p className="text-sm sm:text-base lg:text-xl text-muted-foreground mt-2">
+            Manage your car listings and availability with detailed information.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <Card className="sm:p-1">
+            <CardHeader className="pb-1 sm:pb-2 space-y-0 p-4 sm:p-6">
+              <CardTitle className="text-xs sm:text-sm font-medium">Total Cars</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
+              <div className="text-xl sm:text-2xl font-bold">{cars.length}</div>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Available cars</p>
+            </CardContent>
+          </Card>
+
+          <Card className="sm:p-1">
+            <CardHeader className="pb-1 sm:pb-2 space-y-0 p-4 sm:p-6">
+              <CardTitle className="text-xs sm:text-sm font-medium">Available Cars</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
+              <div className="text-xl sm:text-2xl font-bold">
+                {cars.filter(car => car.isAvailable).length}
+              </div>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Ready to rent</p>
+            </CardContent>
+          </Card>
+
+          <Card className="sm:col-span-2 lg:col-span-1 sm:p-1">
+            <CardHeader className="pb-1 sm:pb-2 space-y-0 p-4 sm:p-6">
+              <CardTitle className="text-xs sm:text-sm font-medium">Average Price</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
+              <div className="text-xl sm:text-2xl font-bold">
+                {Math.round(cars.reduce((acc, car) => acc + parseFloat(car.pricePerDay), 0) / cars.length || 0)} MAD
+              </div>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Per day</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="flex justify-end">
+          <Button onClick={handleAddCar} className="w-full sm:w-auto">
+            <Plus className="w-4 h-4 mr-2" />
+            Add New Car
+          </Button>
+        </div>
+
+        {/* Search and Filter Controls */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="search">Search Cars</Label>
+            <Input
+              id="search"
+              placeholder="Search by brand or model..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="max-w-sm"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="price-range">Price Range</Label>
+            <Select value={selectedPriceRange} onValueChange={handlePriceRangeChange}>
+              <SelectTrigger id="price-range" className="max-w-sm">
+                <SelectValue placeholder="Select price range" />
+              </SelectTrigger>
+              <SelectContent>
+                {PRICE_RANGES.map((range) => (
+                  <SelectItem key={range.value} value={range.value}>
+                    {range.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+      ) : (
+        <div className="-mx-4 sm:mx-0">
+          <CarsList 
+            cars={cars} 
+            onCarDeleted={handleCarDeleted}
+            searchQuery={searchQuery}
+            priceRange={getPriceRangeValues()}
+          />
+        </div>
+      )}
+
+      <div className="text-center text-sm text-muted-foreground">
+        <p>Car data is updated in real-time. Last updated: {new Date().toLocaleDateString()}</p>
+      </div>
+    </div>
+  );
+} 
