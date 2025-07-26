@@ -50,7 +50,7 @@ export function NavUser({ user }: NavUserProps) {
 
   const handleLogout = async () => {
     try {
-      Cookies.remove('authToken', { path: '/' });
+      Cookies.remove('authToken', { path: '/admin' });
       router.push("/");
     } catch (error) {
       console.error("Logout failed:", error);

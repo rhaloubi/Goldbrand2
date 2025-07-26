@@ -54,7 +54,7 @@ export function UserNav() {
     try {
       Cookies.remove('authToken', { path: '/' });
       updateSession(null); // Clear session data
-      void router.push("/login");
+      void router.push("/admin");
     } catch (error) {
       if (error instanceof Error) {
         console.error("Logout failed:", error.message);
