@@ -67,7 +67,7 @@ export default function ProductsPage() {
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`);
+      const response = await fetch(`/api/products`);
       const data = await response.json() as ApiResponse;
       if (data.success) {
         setProducts(data.data);

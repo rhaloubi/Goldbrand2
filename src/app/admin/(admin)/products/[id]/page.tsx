@@ -55,7 +55,7 @@ export default function ProductDetailsPage({ params }: PageProps) {
 
   const fetchProduct = async () => {
     try {
-      const response = await axios.get<ApiResponse>(`${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}`)
+      const response = await axios.get<ApiResponse>(`/api/products/${productId}`)
       if (response.data.success) {
         setProduct(response.data.data)
       }
@@ -80,7 +80,7 @@ export default function ProductDetailsPage({ params }: PageProps) {
       })
 
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}/images`,
+        `/api/products/${productId}/images`,
         formData,
         {
           headers: {
@@ -110,7 +110,7 @@ export default function ProductDetailsPage({ params }: PageProps) {
       if (!token) throw new Error('Authentication token not found')
 
       const response = await axios.delete(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}/images/${imageId}`,
+        `/api/products/${productId}/images/${imageId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -136,7 +136,7 @@ export default function ProductDetailsPage({ params }: PageProps) {
       const token = Cookies.get('authToken')
       if (!token) throw new Error('Authentication token not found')
 
-      await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/api/products/${productId}`, {
+      await axios.delete(`/api/products/${productId}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }

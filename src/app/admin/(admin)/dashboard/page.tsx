@@ -4,31 +4,10 @@ import { Package2, Users, ShoppingCart, ArrowUpDown } from "lucide-react";
 import { DashboardCard } from "../../../../components/dashboard/DashboardCard";
 import { LineChart, PieChart } from "../../../../components/dashboard/Charts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../../components/ui/card";
+import { db } from '../../../../server/db';
 
-async function getProducts() {
-  try {    
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`, {
-      cache: "no-store"
-    });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    
-    const data = await response.json();
-    if (data.success) {
-      return data;
-    } else {
-      throw new Error(data.message || 'Failed to fetch products');
-    }
-  } catch (error) {
-    console.error("Failed to fetch products:", error);
-    throw error; // Re-throw to let Next.js handle the error
-  } 
-}
-
-export default async function DashboardPage() {
-  const { data: products } = await getProducts();
+async function DashboardPage() {
+  const products = await db.product.findMany();
 
   // Calculate statistics
   const totalProducts = products.length;
@@ -120,4 +99,6 @@ export default async function DashboardPage() {
     </div>
   );
 }
+
+export default DashboardPage;
 
