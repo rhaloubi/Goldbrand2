@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import Cookies from 'js-cookie';
+import Loading from "../components/loading"
 
 interface Session {
   username: string;
@@ -78,7 +79,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   };
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <Loading />;
   }
 
   return (
