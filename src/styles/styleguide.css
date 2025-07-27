@@ -4,9 +4,9 @@
 
 @font-face {
    font-family: 'Neue Haas Grotesk';
-   src:  url('../fonts/NHaasGroteskTXPro-55Rg.woff2') format('woff2'), 
-         url('../fonts/NHaasGroteskTXPro-55Rg.woff') format('woff'), 
-         url('../fonts/NHaasGroteskTXPro-55Rg.ttf') format('ttf');
+   src:  url('/fonts/NHaasGroteskTXPro-55Rg.woff2') format('woff2'), 
+         url('/fonts/NHaasGroteskTXPro-55Rg.woff') format('woff'), 
+         url('/fonts/NHaasGroteskTXPro-55Rg.ttf') format('ttf');
    font-weight: 400;
    font-style: normal;
    font-display: swap;
@@ -14,9 +14,9 @@
 
 @font-face {
    font-family: 'Formula Condensed';
-   src:  url('../fonts/FormulaCondensed-Bold.woff2') format('woff2'), 
-         url('../fonts/FormulaCondensed-Bold.woff') format('woff'), 
-         url('../fonts/FormulaCondensed-Bold.ttf') format('ttf');
+   src:  url('/fonts/FormulaCondensed-Bold.woff2') format('woff2'), 
+         url('/fonts/FormulaCondensed-Bold.woff') format('woff'), 
+         url('/fonts/FormulaCondensed-Bold.ttf') format('ttf');
    font-weight: 700;
    font-style: normal;
    font-display: swap;
@@ -104,7 +104,7 @@ html.lenis {height: auto;}
    --border-radius-medium: 3px;
 
    --btn-height: 2.25em;
-   --nav-bar-height: calc(var(--btn-height) + (var(--row-gap * 2)));
+   --nav-bar-height: calc(var(--btn-height) + (var(--row-gap) * 2));
 }
 
 [data-theme-section="dark"] {
@@ -1399,7 +1399,7 @@ i svg :is(path, line, polyline) {
 }
 
 .styled-form input[type="checkbox"]:checked {
-   background: var(--color-light) url("../icons/check.svg") center center no-repeat;
+   background: var(--color-light) url("/icons/check.svg") center center no-repeat;
    background-size: 100%;
 }
 
@@ -1598,8 +1598,3 @@ select:-webkit-autofill:focus {
 
 
 
- @import url('https://fonts.googleapis.com/css2?family=Fredericka+the+Great&display=swap');
-
-.font-goofy {
-   font-family: 'Fredericka the Great', cursive;
-}

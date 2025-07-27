@@ -1,4 +1,5 @@
 
+import "~/styles/admin.css";
 import { SessionProvider } from "../../context/SessionContext";
 import { ThemeProvider } from "../../components/theme-provider";
 

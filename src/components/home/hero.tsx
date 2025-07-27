@@ -1,35 +1,33 @@
-'use client'; // Needed if you're using App Router and this is a client component
-
+"use client"
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import Image from 'next/image';
-
-const HeroSection: React.FC = () => {
-  const scrollTextRef = useRef<HTMLHeadingElement>(null);
-  const dressRef = useRef<HTMLSpanElement>(null);
-  const impressRef = useRef<HTMLSpanElement>(null);
+const HeroSection = () => {
+  const scrollTextRef = useRef(null);
+  const dressRef = useRef(null);
+  const impressRef = useRef(null);
 
   useEffect(() => {
-    if (!scrollTextRef.current || !dressRef.current || !impressRef.current) return;
-
+    // GSAP bubble-out animation for "scroll down" text
     gsap.fromTo(
       scrollTextRef.current,
-      { opacity: 1, scale: 0.9 },
+      { opacity: 1, scale: 0.9 }, 
       { opacity: 1, scale: 1.1, duration: 2.5, ease: 'elastic.out(1, 0.5)', yoyo: true, repeat: -1 }
     );
 
+    // GSAP animation for "Dress" and "Impress" text
     gsap.fromTo(dressRef.current, 
-      { x: '-100%', opacity: 0 },
-      { x: '0%', opacity: 1, duration: 1.5, ease: 'power4.out' }
+      { x: '-100%', opacity: 0 }, // Initial state for Dress (from left)
+      { x: '0%', opacity: 1, duration: 1.5, ease: 'power4.out' } // Animate to normal position
     );
 
     gsap.fromTo(impressRef.current, 
-      { x: '100%', opacity: 0 },
-      { x: '0%', opacity: 1, duration: 1.5, ease: 'power4.out', delay: 0.5 }
+      { x: '100%', opacity: 0 }, // Initial state for Impress (from right)
+      { x: '0%', opacity: 1, duration: 1.5, ease: 'power4.out', delay: 0.5 } // Animate to normal position with delay
     );
 
+    // GSAP hide on scroll for "scroll down" text
     const handleScroll = () => {
-      if (!scrollTextRef.current) return;
       if (window.scrollY > 50) {
         gsap.to(scrollTextRef.current, { opacity: 0, duration: 0.5 });
       } else {
@@ -38,8 +36,12 @@ const HeroSection: React.FC = () => {
     };
 
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
+
 
   return (
     <section className="relative bg-black overflow-hidden h-[100vh] sm:h-[110vh]">
@@ -50,7 +52,7 @@ const HeroSection: React.FC = () => {
               <div className="relative z-10 h-full">
                 <div className="object-wrapper h-full media-style-container">
                   {/* Desktop Image */}
-                  <div className="hidden lg:block h-full">
+                  <div className="hidden lg:block h-full object-cover">
                     <Image
                       src="/img/hero-nike.jpg"
                       alt="Nike Desktop"
@@ -76,7 +78,7 @@ const HeroSection: React.FC = () => {
                 {/* "Dress to Impress" text */}
                 <div className="absolute inset-0 flex items-center justify-center text-center text-white p-4">
                   <h1
-                    className="text-[8rem] lg:text-[9rem] font-bold leading-none text-white"
+                    className="text-[8rem]  lg:text-[9rem] font-bold leading-none text-white"
                     style={{
                       position: 'absolute',
                       top: '80vh',
@@ -91,14 +93,18 @@ const HeroSection: React.FC = () => {
 
                 {/* Scroll down text */}
                 <div
-                  className="absolute bottom-1 right-2 md:bottom-[12vh] md:right-4 flex justify-end items-center"
+                  className="absolute bottom-1 right-2 md:bottom-[12vh] md:right-4"
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                  }}
                 >
                   <h2
                     className="relative text-black hover:text-[#F0AE2C] text-sm md:text-[17px] font-bold"
                     ref={scrollTextRef}
                     style={{
-                      textShadow:
-                        '0 0 1px #F9D00F, 0 0 1px #F9D00F, 0 0 3px #F9D00F, 0 0 1px #F9D00F, 0 0 1px #F9D00F',
+                      textShadow: '0 0 1px #F9D00F, 0 0 1px #F9D00F, 0 0 3px #F9D00F, 0 0 1px #F9D00F, 0 0 1px #F9D00F'
                     }}
                   >
                     scroll down

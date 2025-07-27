@@ -3024,9 +3024,9 @@ header .btn-hamburger {
    padding-top: var(--section-padding);
 }
 
-.default-block[data-bg-section="gray"] + .section-more-work-slider[data-bg-section="gray"]::before
+.default-block[data-bg-section="gray"] + .section-more-work-slider[data-bg-section="gray"]::before,
 .default-block[data-bg-section="gray"] + .section-footer[data-bg-section="gray"]::before,
-.default-block[data-bg-section="dark"] + .section-more-work-slider[data-bg-section="dark"]::before
+.default-block[data-bg-section="dark"] + .section-more-work-slider[data-bg-section="dark"]::before,
 .default-block[data-bg-section="dark"] + .section-footer[data-bg-section="dark"]::before,
 .default-block[data-bg-section="light"] + .section-more-work-slider[data-bg-section="light"]::before,
 .default-block[data-bg-section="light"] + .section-footer[data-bg-section="light"]::before {
@@ -3038,6 +3038,7 @@ header .btn-hamburger {
    background-color: var(--color-border);
    height: 1px;
 }
+
 
 /* ------------------------- Block - Vimeo Player (slider) -------------------------------------------------- */
 

@@ -1117,7 +1117,7 @@
 .overlay-gradient {
    width: 100vw;
    height: calc(100 * var(--vh));
-   background-image: url("../img/grunge-gray.png");
+   background-image: url("/img/grunge-gray.png");
    background-size: 10em 10em;
    background-position: right top;
    background-color: rgba(var(--color-gray-rgb), 0.15);
@@ -1128,7 +1128,7 @@
 }
 
 [data-theme-section="light"] .overlay-gradient {
-   background-image: url("../img/grunge-darkgreen.png");
+   background-image: url("/img/grunge-darkgreen.png");
    background-color: rgba(var(--color-gray-rgb), 0.66);
 }
 
