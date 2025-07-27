@@ -59,7 +59,8 @@ const HeroSection = () => {
                       width={1920}
                       height={1080}
                       className="w-full h-full object-cover"
-                      priority
+                      loading="lazy"  // Lazy load
+                            sizes="(max-width: 768px) 100vw, 35vw"    
                     />
                   </div>
                   {/* Mobile Image */}
@@ -70,7 +71,8 @@ const HeroSection = () => {
                       width={1080}
                       height={1080}
                       className="w-full h-full object-cover"
-                      priority
+                      loading="lazy"  // Lazy load
+                            sizes="(max-width: 768px) 100vw, 35vw"    
                     />
                   </div>
                 </div>
@@ -101,7 +103,7 @@ const HeroSection = () => {
                   }}
                 >
                   <h2
-                    className="relative text-black hover:text-[#F0AE2C] text-sm md:text-[17px] font-bold"
+                    className="relative text-black hover:text-[#F0AE2C] text-sm md:text-[10px] font-bold"
                     ref={scrollTextRef}
                     style={{
                       textShadow: '0 0 1px #F9D00F, 0 0 1px #F9D00F, 0 0 3px #F9D00F, 0 0 1px #F9D00F, 0 0 1px #F9D00F'
