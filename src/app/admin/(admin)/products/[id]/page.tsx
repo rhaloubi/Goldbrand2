@@ -18,12 +18,19 @@ interface ProductImage {
   product_id: string
 }
 
+interface Size {
+  id: string
+  size: string
+  type: 'ALPHA' | 'NUMERIC'
+}
+
 interface ProductData {
   id: string
   name: string
   price: number
   cost_price: number
-  size: string
+  // size: string // removed
+  sizes: Size[] // added
   category: string
   markname: string
   stock_status: string
@@ -130,6 +137,63 @@ export default function ProductDetailsPage({ params }: PageProps) {
     }
   }
 
+  async function handleAddSize(size: string, type: 'ALPHA' | 'NUMERIC') {
+    if (!product) return
+
+    try {
+      const token = Cookies.get('authToken')
+      if (!token) throw new Error('Authentication token not found')
+
+      const response = await axios.post(
+        `/api/products/${productId}/sizes`,
+        { size, size_type: type },  // Changed from { size, type }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          }
+        }
+      )
+
+      if (response.data.success) {
+        await fetchProduct()
+        toast.success('Size added successfully')
+      } else {
+        throw new Error(response.data.message || 'Failed to add size')
+      }
+    } catch (error) {
+      console.error('Error adding size:', error)
+      toast.error(error instanceof Error ? error.message : 'Failed to add size')
+    }
+  }
+
+  const handleDeleteSize = async (sizeId: string) => {
+    if (!product) return
+
+    try {
+      const token = Cookies.get('authToken')
+      if (!token) throw new Error('Authentication token not found')
+
+      const response = await axios.delete(
+        `/api/products/${productId}/sizes/${sizeId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      if (response.data.success) {
+        await fetchProduct()
+        toast.success('Size deleted successfully')
+      } else {
+        throw new Error(response.data.message || 'Failed to delete size')
+      }
+    } catch (error) {
+      console.error('Error deleting size:', error)
+      toast.error(error instanceof Error ? error.message : 'Failed to delete size')
+    }
+  }
+
   const handleDelete = async () => {
     setIsDeleting(true)
     try {
@@ -201,6 +265,9 @@ export default function ProductDetailsPage({ params }: PageProps) {
           />
           <ProductDetailsSection
             {...product}
+            sizes={product.sizes} // added
+            onAddSize={handleAddSize} // added
+            onDeleteSize={handleDeleteSize} // added
             onEdit={() => router.push(`/admin/products/${product.id}/edit`)}
             onDelete={handleDelete}
             isDeleting={isDeleting}

@@ -11,7 +11,7 @@ interface Product {
   id: number;
   name: string;
   price: number;
-  size: string;
+  sizes: { size: string }[];  // Updated from size: string
   images: { image_url: string }[];
   category: string;
   created_at: string;
@@ -32,7 +32,7 @@ const TshirtsSection: React.FC = () => {
       const data = await res.json();
       if (data.success) {
         const filtered = data.data.filter(
-          (product: Product) => product.category === "T-shirt"
+          (product: Product) => product.category === "T-Shirt"
         );
         setProducts(filtered.slice(0, 8));
       }
@@ -121,7 +121,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
 
   const handleClick = () => router.push(`/product/${product.id}`);
   const allSizes = ["S", "M", "L", "XL", "2XL"];
-  const availableSizes = product.size.split(" ");
+  const availableSizes = product.sizes.map(s => s.size);  // Updated
 
   return (
     <div

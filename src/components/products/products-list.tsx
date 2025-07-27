@@ -43,7 +43,11 @@ interface Product {
   name: string;
   price: number;
   cost_price: number;
-  size: string;
+  sizes: {
+    id: string;
+    size: string;
+    type: 'ALPHA' | 'NUMERIC';
+  }[];
   category: string;
   markname: string;
   stock_status: string;
@@ -187,7 +191,7 @@ export function ProductsList({ products, onProductDeleted, searchQuery, priceRan
                   </TableCell>
                   <TableCell>{product.price.toFixed(2)}dh</TableCell>
                   <TableCell className="capitalize">{product.category}</TableCell>
-                  <TableCell>{product.size}</TableCell>
+                  <TableCell>{product.sizes.map(s => `${s.size} `).join(', ')}</TableCell>
                   <TableCell>{product.quantity}</TableCell>
                   <TableCell>
                     <Badge

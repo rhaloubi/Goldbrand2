@@ -20,21 +20,36 @@ model User {
     wishlists Wishlist[]
 }
 
-model Product {
-    id           String    @id @default(uuid()) @db.Uuid
-    name         String
-    price        Float
-    cost_price   Float
-    size         String
-    category     String
-    markname     String
-    stock_status String
-    discount     Float
-    gender       String
-    quantity     Int
+enum SizeType {
+  ALPHA
+  NUMERIC
+}
 
-    images       Image[]
-    wishlists    Wishlist[]
+model Size {
+  id        String    @id @default(uuid()) @db.Uuid
+  size      String
+  size_type SizeType
+  productId String    @db.Uuid
+
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Product {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  price        Float
+  cost_price   Float
+  // size         String  // Removed
+  category     String
+  markname     String
+  stock_status String
+  discount     Float
+  gender       String
+  quantity     Int
+
+  images       Image[]
+  sizes        Size[]   // Added
+  wishlists    Wishlist[]
 }
 
 model Image {

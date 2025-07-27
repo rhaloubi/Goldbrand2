@@ -17,7 +17,6 @@ interface ProductData {
   name: string
   price: number
   cost_price: number
-  size: string
   category: string
   markname: string
   stock_status: string
@@ -48,7 +47,6 @@ export default function EditProductPage({ params }: PageProps) {
     name: '',
     price: '',
     cost_price: '',
-    size: '',
     category: '',
     markname: '',
     stock_status: '',
@@ -70,7 +68,6 @@ export default function EditProductPage({ params }: PageProps) {
           name: product.name,
           price: product.price.toString(),
           cost_price: product.cost_price.toString(),
-          size: product.size,
           category: product.category,
           markname: product.markname,
           stock_status: product.stock_status,
@@ -108,7 +105,7 @@ export default function EditProductPage({ params }: PageProps) {
       const token = Cookies.get('authToken')
       if (!token) throw new Error('Authentication token not found')
   
-      const requiredFields = ['name', 'price', 'cost_price', 'size', 'category', 'markname', 'gender', 'quantity']
+      const requiredFields = ['name', 'price', 'cost_price', 'category', 'markname', 'gender', 'quantity']
       const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData])
       
       if (missingFields.length > 0) {
@@ -227,16 +224,6 @@ export default function EditProductPage({ params }: PageProps) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="size">Size</Label>
-                  <Input 
-                    id="size" 
-                    placeholder="Product size" 
-                    required
-                    value={formData.size}
-                    onChange={handleInputChange}
-                  />
-                </div>
                 <div className="space-y-2">
                   <Label htmlFor="gender">Gender</Label>
                   <Select 

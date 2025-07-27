@@ -22,7 +22,7 @@ interface Product {
   name: string;
   price: number;
   cost_price: number;
-  size: string;
+  // size: string; // Removed
   category: string;
   markname: string;
   stock_status: string;
@@ -33,6 +33,11 @@ interface Product {
     id: string;
     image_url: string;
     product_id: string;
+  }[];
+  sizes: { // Added
+    id: string;
+    size: string;
+    size_type: 'ALPHA' | 'NUMERIC';
   }[];
 }
 
@@ -213,3 +218,7 @@ export default function ProductsPage() {
     </div>
   );
 }
+
+// In ProductsList, you'll need to update how sizes are displayed, e.g., join them:
+// For example, in your ProductsList component (not shown), something like:
+// <div>Sizes: {product.sizes.map(s => `${s.size} (${s.size_type})`).join(', ')}</div>

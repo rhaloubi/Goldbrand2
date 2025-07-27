@@ -13,7 +13,7 @@ interface Product {
   id: number;
   name: string;
   price: number;
-  size: string;
+  sizes: { size: string }[];  // Updated from size: string
   images: { image_url: string }[];
   created_at: string;
 }
@@ -120,7 +120,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const handleClick = () => router.push(`/product/${product.id}`);
 
   const allSizes = ["S", "M", "L", "XL", "2XL"];
-  const availableSizes = product.size.split(" ");
+  const availableSizes = product.sizes.map(s => s.size);  // Updated
 
   return (
     <div

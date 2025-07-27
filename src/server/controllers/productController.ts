@@ -24,8 +24,9 @@ export const createProduct = async (body: unknown, headers: { authorization?: st
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name, price, cost_price, size, category, markname, stock_status, discount, gender, quantity, images } = 
+    const { name, price, cost_price, category, markname, stock_status, discount, gender, quantity, images } = 
       body as { 
+        // size removed
         name: string; price: number; cost_price: number; size: string; 
         category: string; markname: string; stock_status: string; 
         discount: number; gender: string; quantity: number;
@@ -34,8 +35,8 @@ export const createProduct = async (body: unknown, headers: { authorization?: st
 
     const product = await db.product.create({
       data: {
-        name, price, cost_price, size, category, markname,
-        stock_status, discount, gender, quantity
+        name, price, cost_price, category, markname,
+        stock_status, discount, gender, quantity // size removed
       },
     });
 
@@ -65,8 +66,9 @@ export const updateProduct = async (productId: string, body: unknown, headers: {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name, price, cost_price, size, category, markname, stock_status, discount, gender, quantity, images } = 
+    const { name, price, cost_price, category, markname, stock_status, discount, gender, quantity, images } = 
       body as { 
+        // size removed
         name: string; price: number; cost_price: number; size: string; 
         category: string; markname: string; stock_status: string; 
         discount: number; gender: string; quantity: number;
@@ -76,8 +78,8 @@ export const updateProduct = async (productId: string, body: unknown, headers: {
     const product = await db.product.update({
       where: { id: productId },
       data: {
-        name, price, cost_price, size, category, markname,
-        stock_status, discount, gender, quantity
+        name, price, cost_price, category, markname,
+        stock_status, discount, gender, quantity // size removed
       },
     });
 
@@ -129,7 +131,8 @@ export const getProducts = async () => {
   try {
     const products = await db.product.findMany({
       include: {
-        images: true
+        images: true,
+        sizes: true // Added
       }
     });
     return NextResponse.json({ success: true, data: products }, { status: 200 });
@@ -144,7 +147,8 @@ export const getProduct = async (productId: string) => {
     const product = await db.product.findUnique({
       where: { id: productId },
       include: {
-        images: true
+        images: true,
+        sizes: true // Added
       }
     });
 
@@ -229,5 +233,42 @@ export const deleteImage = async (productId: string, imageId: string) => {
       }, 
       { status: 500 }
     );
+  }
+};
+
+// New function: addSize
+export const addSize = async (productId: string, body: { size: string; size_type: 'ALPHA' | 'NUMERIC' }, headers: { authorization?: string }) => {
+  try {
+    if (!await verifyAdmin(headers)) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    }
+    const { size, size_type } = body;
+    const newSize = await db.size.create({
+      data: {
+        size,
+        size_type,  
+        productId
+      }
+    });
+    return NextResponse.json({ success: true, data: newSize }, { status: 201 });
+  } catch (error) {
+    console.error('Add size error:', error);
+    return NextResponse.json({ success: false, message: 'Internal server error' }, { status: 500 });
+  }
+};
+
+// New function: deleteSize
+export const deleteSize = async (sizeId: string, headers: { authorization?: string }) => {
+  try {
+    if (!await verifyAdmin(headers)) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    }
+    await db.size.delete({
+      where: { id: sizeId }
+    });
+    return NextResponse.json({ success: true, message: 'Size deleted' }, { status: 200 });
+  } catch (error) {
+    console.error('Delete size error:', error);
+    return NextResponse.json({ success: false, message: 'Internal server error' }, { status: 500 });
   }
 };

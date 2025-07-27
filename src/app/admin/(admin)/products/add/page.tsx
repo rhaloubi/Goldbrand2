@@ -21,6 +21,13 @@ import { Toaster, toast } from "sonner"
 
 const MAX_IMAGES = 10
 
+const ALPHA_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+
+type SizeEntry = {
+  size_type: 'ALPHA' | 'NUMERIC';
+  size: string;
+};
+
 interface ApiError {
   message: string;
 }
@@ -36,11 +43,13 @@ export default function AddProductPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [images, setImages] = useState<File[]>([])
   const [imageUrls, setImageUrls] = useState<string[]>([])
+  const [sizes, setSizes] = useState<SizeEntry[]>([]) // Added for multiple sizes
+  const [currentSize, setCurrentSize] = useState<SizeEntry>({ size_type: 'ALPHA', size: '' }) // For adding new size
   const [formData, setFormData] = useState({
     name: '',
     price: '',
     cost_price: '',
-    size: '',
+    // size: '', // Removed
     category: '',
     markname: '',
     stock_status: 'in_stock',
@@ -95,6 +104,17 @@ export default function AddProductPage() {
     return () => imageUrls.forEach(URL.revokeObjectURL)
   }, [imageUrls])
 
+  const addSize = () => {
+    if (currentSize.size) {
+      setSizes(prev => [...prev, currentSize]);
+      setCurrentSize({ size_type: 'ALPHA', size: '' });
+    }
+  };
+
+  const removeSize = (index: number) => {
+    setSizes(prev => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
@@ -103,7 +123,7 @@ export default function AddProductPage() {
       const token = Cookies.get('authToken')
       if (!token) throw new Error('Authentication token not found')
 
-      const requiredFields = ['name', 'price', 'cost_price', 'size', 'category', 'markname', 'gender', 'quantity']
+      const requiredFields = ['name', 'price', 'cost_price', 'category', 'markname', 'gender', 'quantity']
       const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData])
       
       if (missingFields.length > 0) {
@@ -124,15 +144,26 @@ export default function AddProductPage() {
         formDataToSend.append('images', image)
       })
 
-      await axios.post('/api/products', formDataToSend, {
+      const response = await axios.post('/api/products', formDataToSend, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'multipart/form-data',
         }
-      })
+      });
 
-      toast.success('Product updated successfully')
-      router.push(`/admin/products/${productId}`)
+      const productId = response.data.data.id; // Assuming the response returns the new product ID
+
+      // Now add sizes
+      for (const size of sizes) {
+        await axios.post(`/api/products/${productId}/sizes`, size, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          }
+        });
+      }
+
+      toast.success('Product created successfully')
+      router.push(`/admin/products?newProduct=true`)
       router.refresh()
 
     } catch (error) {
@@ -237,16 +268,54 @@ export default function AddProductPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="size">Size</Label>
-                  <Input 
-                    id="size" 
-                    placeholder="Product size" 
-                    required
-                    value={formData.size}
-                    onChange={handleInputChange}
-                  />
+              <div className="bg-card rounded-lg border p-3 sm:p-4 md:p-6">
+                <h2 className="text-base sm:text-lg font-semibold mb-4">Sizes</h2>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                      <Label>Size Type</Label>
+                      <Select value={currentSize.size_type} onValueChange={(value: 'ALPHA' | 'NUMERIC') => setCurrentSize(prev => ({ ...prev, size_type: value }))}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="ALPHA">Alpha</SelectItem>
+                          <SelectItem value="NUMERIC">Numeric</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2 col-span-1 sm:col-span-2">
+                      <Label>Size Value</Label>
+                      {currentSize.size_type === 'ALPHA' ? (
+                        <Select value={currentSize.size} onValueChange={(value) => setCurrentSize(prev => ({ ...prev, size: value }))}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select size" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ALPHA_SIZES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input 
+                          type="number"
+                          value={currentSize.size}
+                          onChange={(e) => setCurrentSize(prev => ({ ...prev, size: e.target.value }))}
+                          placeholder="Enter numeric size"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <Button type="button" onClick={addSize}>Add Size</Button>
+                  <div className="space-y-2">
+                    {sizes.map((s, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <span>{s.size_type}: {s.size}</span>
+                        <Button variant="ghost" size="sm" onClick={() => removeSize(index)}><X className="h-4 w-4" /></Button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+              </div>
                 <div className="space-y-2">
                   <Label htmlFor="gender">Gender</Label>
                   <Select onValueChange={(value) => handleSelectChange(value, 'gender')}>
@@ -388,5 +457,7 @@ export default function AddProductPage() {
         </form>
       </div>
     </main>
+
+    
   )
 }
