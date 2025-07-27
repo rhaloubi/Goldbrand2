@@ -103,28 +103,33 @@ export default function EditProductPage({ params }: PageProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
-
+  
     try {
       const token = Cookies.get('authToken')
       if (!token) throw new Error('Authentication token not found')
-
+  
       const requiredFields = ['name', 'price', 'cost_price', 'size', 'category', 'markname', 'gender', 'quantity']
       const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData])
       
       if (missingFields.length > 0) {
         throw new Error(`Please fill in all required fields: ${missingFields.join(', ')}`)
       }
-
-      await axios.put(`/api/products/${productId}`, formData, {
+  
+      const dataToSend = new FormData()
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value) dataToSend.append(key, value)
+      })
+  
+      await axios.put(`/api/products/${productId}`, dataToSend, {
         headers: {
           Authorization: `Bearer ${token}`,
         }
       })
-
+  
       toast.success('Product updated successfully')
       router.push(`/admin/products/${productId}`)
       router.refresh()
-
+  
     } catch (error) {
       console.error('Error updating product:', error)
       if (axios.isAxiosError(error) && error.response) {
