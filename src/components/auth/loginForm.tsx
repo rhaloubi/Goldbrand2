@@ -1,142 +1,172 @@
 "use client"
-import React, { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { useRouter } from "next/navigation";
-import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
-import Cookies from 'js-cookie';
+
+import type React from "react"
+import { useState } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/solid"
+import Cookies from "js-cookie"
+import { toast } from "sonner"
+import { Loader2 } from "lucide-react"
 
 interface LoginResponse {
-  success: boolean;
-  message?: string;
+  success: boolean
+  message?: string
   data?: {
-    token: string;
-    username: string;
-    email: string;
-  };
+    token: string
+    username: string
+    email: string
+  }
 }
 
 export default function LoginForm() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const router = useRouter();
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const router = useRouter()
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("")
+    setLoading(true)
 
-        try {
-            const response = await fetch("/api/user/login", {  // Changed to /user/login
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    email,
-                    password,
-                }),
-            });
 
-            const data = await response.json() as LoginResponse;
+    try {
+      const response = await fetch("/api/user/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      })
 
-            if (response.ok && data.success && data.data) {
-                const { token, username, email } = data.data;
-                
-                // Store token in cookie with 23-hour expiry
-                Cookies.set('authToken', token, {
-                    expires: 23/24, // 23 hours in days
-                    path: '/',
-                    sameSite: 'strict',
-                    secure: process.env.NODE_ENV === 'production'
-                });
-                
-                router.push("/");  // Adjust redirect path as needed for users
-            } else {
-                setError(data.message ?? "Login failed");
-            }
-        } catch (error) {
-            console.error("Login error:", error);
-            setError("An error occurred. Please try again.");
-        } finally {
-            setLoading(false);
-        }
-    };
+      const data = (await response.json()) as LoginResponse
+
+      if (response.ok && data.success && data.data) {
+        const { token, username, email } = data.data
+
+        // Store token in cookie with 23-hour expiry
+        Cookies.set("authToken", token, {
+          expires: 23 / 24, // 23 hours in days
+          path: "/",
+          sameSite: "strict",
+          secure: process.env.NODE_ENV === "production",
+        })
+
+        // Show success toast
+        toast.success("Login successful!", {
+          description: `Welcome back, ${username}!`,
+        })
+
+        // Redirect after a short delay to show the toast
+          router.push("/")
+
+      } else {
+        const errorMessage = data.message ?? "Login failed"
+        setError(errorMessage)
+
+        // Show error toast
+        toast.error("Login failed", {
+          description: errorMessage,
+        })
+      }
+    } catch (error) {
+      console.error("Login error:", error)
+      const errorMessage = "An error occurred. Please try again."
+      setError(errorMessage)
+
+      // Show error toast
+      toast.error("Connection error", {
+        description: errorMessage,
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
-     <div className="md:w-1/2 w-full h-[80vh] sm:h-full flex flex-col justify-center p-8 md:p-12 bg-black">
-                        <form onSubmit={handleLogin} className="space-y-6 w-full">
-                            <h2 className="text-[50px] text-center font-bold md:text-[60px] mb-[50px] text-white">YOUR ACCOUNT</h2>
-                            {error && <p className="text-red-500 text-center">{error}</p>}
-                            <div className="mb-4">
-                                <label className="block text-white text-xl font-bold mb-2">Email</label>
-                                <input
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    style={{ fontFamily: "'Formula Condensed', sans-serif" }}
-                                    className="shadow appearance-none border-b border-r text-xl border-yellow-300 rounded w-full bg-black py-5 md:py-3 px-3 text-white mb-3 leading-tight focus:outline-none focus:shadow-outline"
-                                    placeholder="Enter your email"
-                                    required
-                                />
-                            </div>
-                            <div className="mb-6 relative">
-                                <label className="block text-white text-xl font-bold mb-2">Password</label>
-                                <input
-                                    type={showPassword ? 'text' : 'password'}
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    style={{ fontFamily: "'Formula Condensed', sans-serif" }}
-                                    className="shadow appearance-none border-b border-r md:py-3 text-xl border-yellow-300 rounded w-full bg-black py-5 px-3 text-white mb-3 leading-tight focus:outline-none focus:shadow-outline"
-                                    placeholder="Enter your password"
-                                    required
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-[67px] transform -translate-y-1/2 text-yellow-300"
-                                >
-                                    {showPassword ? (
-                                        <EyeSlashIcon className="h-8 w-8" />
-                                    ) : (
-                                        <EyeIcon className="h-8 w-8" />
-                                    )}
-                                </button>
-                            </div>
-                            <div className="flex items-center justify-between">
-                                <button
-                                    type="submit"
-                                    className="bg-yellow-400 hover:bg-green-500 text-black font-bold py-2 px-8 md:px-6 rounded focus:outline-none focus:shadow-outline"
-                                    disabled={loading}
-                                >
-                                    {loading ? (
-                                         <>
-                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                                        Logging in...
-                                    </>
-                                    ) : (
-                                    "LOGIN"
-                                    )}
-                                </button>
-                            </div>
-                        </form>
-                        <div className="mt-6 pt-5 md:mt-[100px] flex justify-between border-t border-light-800 text-light-800 font-bold">
-                            <button
-                                type="button"
-                                className="hover:underline text-[17px] md:text-[20px] "
-                            >
-                               <span>FORGOTTEN PASSWORD?</span> 
-                            </button>
-                            <Link
-                                href="/register"
-                                type="button"
-                                className="hover:underline text-[17px] md:text-[20px] "
-                            >
-                               <span> CREATE AN ACCOUNT </span>
-                            </Link>
-                        </div>
-                    </div>
+    <div className="md:w-1/2 w-full h-[80vh] sm:h-full flex flex-col justify-center p-8 md:p-12 bg-black">
+      <form onSubmit={handleLogin} className="space-y-6 w-full">
+        <h2 className="text-[50px] text-center font-bold md:text-[60px] mb-[50px] text-white">YOUR ACCOUNT</h2>
+
+        {error && (
+          <p className="text-red-500 text-center bg-red-500/10 border border-red-500/20 rounded p-3">{error}</p>
+        )}
+
+        <div className="mb-4">
+          <label className="block text-white text-xl font-bold mb-2">Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            style={{ fontFamily: "'Formula Condensed', sans-serif" }}
+            className="shadow appearance-none border-b border-r text-xl border-yellow-300 rounded w-full bg-black py-5 md:py-3 px-3 text-white mb-3 leading-tight focus:outline-none focus:shadow-outline focus:border-yellow-400 transition-colors"
+            placeholder="Enter your email"
+            required
+            disabled={loading}
+          />
+        </div>
+
+        <div className="mb-6 relative">
+          <label className="block text-white text-xl font-bold mb-2">Password</label>
+          <input
+            type={showPassword ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={{ fontFamily: "'Formula Condensed', sans-serif" }}
+            className="shadow appearance-none border-b border-r md:py-3 text-xl border-yellow-300 rounded w-full bg-black py-5 px-3 text-white mb-3 leading-tight focus:outline-none focus:shadow-outline focus:border-yellow-400 transition-colors"
+            placeholder="Enter your password"
+            required
+            disabled={loading}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-[67px] transform -translate-y-1/2 text-yellow-300 hover:text-yellow-400 transition-colors disabled:opacity-50"
+            disabled={loading}
+          >
+            {showPassword ? <EyeSlashIcon className="h-8 w-8" /> : <EyeIcon className="h-8 w-8" />}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <button
+            type="submit"
+            className="bg-yellow-400 hover:bg-green-500 text-black font-bold py-2 px-8 md:px-6 rounded focus:outline-none focus:shadow-outline transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className='text-[24px]'>Logging in...</span>
+              </>
+            ) : (
+              <span className='text-[24px]'>LOGIN</span>
+            )}
+          </button>
+        </div>
+      </form>
+
+      <div className="mt-6 pt-5 md:mt-[100px] flex justify-between border-t border-light-800 text-light-800 font-bold">
+        <button
+          type="button"
+          className="hover:underline text-[17px] md:text-[20px] hover:text-yellow-300 transition-colors"
+          disabled={loading}
+        >
+          <span>FORGOTTEN PASSWORD?</span>
+        </button>
+        <Link
+          href="/register"
+          className="hover:underline text-[17px] md:text-[20px] hover:text-yellow-300 transition-colors"
+        >
+          <span>CREATE AN ACCOUNT</span>
+        </Link>
+      </div>
+    </div>
   )
 }

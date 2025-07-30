@@ -1,8 +1,10 @@
 "use client"
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from "next/navigation";
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
+import { Loader2 } from "lucide-react"
+
 
 interface LoginResponse {
   success: boolean;
@@ -22,10 +24,10 @@ export default function LoginForm() {
     const [loading, setLoading] = useState(false);
     const router = useRouter();
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
+     const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("")
+    setLoading(true)
 
         try {
             const response = await fetch("/api/user/register", {  // Changed to /user/login
@@ -114,30 +116,28 @@ export default function LoginForm() {
                                     className="bg-yellow-400 hover:bg-green-500 text-black font-bold py-2 px-8 md:px-6 rounded focus:outline-none focus:shadow-outline"
                                     disabled={loading}
                                 >
-                                    {loading ? (
-                                        <>
+                                     {loading ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 animate-spin" />
                                             <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                                            Signing Up...
+                                           <span className='text-[28px]'> Signing Up...</span>
                                         </>
                                         ) : (
-                                        "REGISTER"
+                                        <span className='text-[24px]'>REGISTER</span>
                                         )}
                                 </button>
                             </div>
                         </form>
-                        <div className="mt-6 pt-5 md:mt-[100px] flex justify-between border-t border-light-800 text-light-800 font-bold">
-                            <button
-                                type="button"
-                                className="hover:underline text-[17px] md:text-[20px] "
-                            >
-                               <span>FORGOTTEN PASSWORD?</span> 
-                            </button>
+                        <div className="mt-6 pt-3 md:mt-[20px] flex justify-between border-t border-light-800 text-light-800 font-bold">
+                                <div className=" text-[17px] md:text-[20px] ">
+                                    <span>Already have an account?</span>
+                                </div>
                             <Link
-                                href="/register"
+                                href="/login"
                                 type="button"
                                 className="hover:underline text-[17px] md:text-[20px] "
                             >
-                               <span> CREATE AN ACCOUNT </span>
+                               <span>BACK TO LOGIN</span>
                             </Link>
                         </div>
                     </div>
