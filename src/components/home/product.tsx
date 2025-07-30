@@ -119,7 +119,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const handleMouseLeave = () => setIsHovered(false);
   const handleClick = () => router.push(`/product/${product.id}`);
 
-  const allSizes = ["S", "M", "L", "XL", "2XL"];
+  const allSizes = ["S", "M", "L", "XL", "2XL","3XL","4XL"];
   const availableSizes = product.sizes.map(s => s.size);  // Updated
 
   return (

@@ -25,7 +25,6 @@ interface SidebarProps {
   isVisible: boolean
   onClose: () => void
 }
-
 const ProductCard = ({ product, onClick }: { product: Product; onClick: () => void }) => (
   <div className="cursor-pointer p-4 hover:bg-gray-800 transition-colors" onClick={onClick}>
     <img
@@ -67,6 +66,62 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }
       }
     }
   }, [])
+  useEffect(() => {
+  const loadCart = () => {
+    const storedCart = sessionStorage.getItem("cartItems");
+    const storedTimestamp = sessionStorage.getItem("cartTimestamp");
+    const now = Date.now();
+    const expirationTime = 24 * 60 * 60 * 1000; // 24 hours
+
+    if (storedCart && storedTimestamp) {
+      const timestamp = Number.parseInt(storedTimestamp, 10);
+      if (now - timestamp < expirationTime) {
+        const items = JSON.parse(storedCart).map((item: CartItem) => ({
+          ...item,
+          quantity: item.quantity || 1,
+        }));
+        setCartItems(items);
+        setCartItemCount(items.length);
+      } else {
+        sessionStorage.removeItem("cartItems");
+        sessionStorage.removeItem("cartTimestamp");
+        setCartItems([]);
+        setCartItemCount(0);
+      }
+    }
+  };
+
+  loadCart();
+
+  window.addEventListener("cartUpdated", loadCart);
+
+  return () => {
+    window.removeEventListener("cartUpdated", loadCart);
+  };
+}, []);
+
+useEffect(() => {
+  if (cartItems.length > 0) {
+    sessionStorage.setItem("cartItems", JSON.stringify(cartItems))
+    sessionStorage.setItem("cartTimestamp", Date.now().toString())
+  }
+}, [cartItems])
+
+useEffect(() => {
+  // Updated fetchProducts with better error handling and assuming image_url
+  const fetchProducts = async () => {
+    try {
+      const response = await axios.get("/api/products");
+      const menProducts = response.data.filter((product: Product) => product.gender === "men");
+      const firstFiveMenProducts = menProducts.slice(0, 5);
+      setProducts(firstFiveMenProducts);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    }
+  };
+
+  fetchProducts();
+}, []);
 
   useEffect(() => {
     if (cartItems.length > 0) {
@@ -78,7 +133,7 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/products`)
+        const response = await axios.get("/api/products")
         const menProducts = response.data.filter((product: Product) => product.gender === "men")
         const firstFiveMenProducts = menProducts.slice(0, 5)
         setProducts(firstFiveMenProducts)
