@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { useRouter } from "next/navigation";
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
 import Cookies from 'js-cookie';
-import Loading from '../loading';
 
 interface LoginResponse {
   success: boolean;
@@ -68,7 +67,6 @@ export default function LoginForm() {
 
   return (
      <div className="md:w-1/2 w-full h-[80vh] sm:h-full flex flex-col justify-center p-8 md:p-12 bg-black">
-                                           {loading && <Loading />} {/* Render the Loading component if loading is true */}
                         <form onSubmit={handleLogin} className="space-y-6 w-full">
                             <h2 className="text-[50px] text-center font-bold md:text-[60px] mb-[50px] text-white">YOUR ACCOUNT</h2>
                             {error && <p className="text-red-500 text-center">{error}</p>}
@@ -113,7 +111,14 @@ export default function LoginForm() {
                                     className="bg-yellow-400 hover:bg-green-500 text-black font-bold py-2 px-8 md:px-6 rounded focus:outline-none focus:shadow-outline"
                                     disabled={loading}
                                 >
-                                    <span className='text-[23px]'>LOG IN</span>
+                                    {loading ? (
+                                         <>
+                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                        Logging in...
+                                    </>
+                                    ) : (
+                                    "LOGIN"
+                                    )}
                                 </button>
                             </div>
                         </form>

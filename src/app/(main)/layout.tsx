@@ -6,7 +6,7 @@ import "~/styles/normalize.css";
 import "~/styles/style.css";
 import "~/styles/styleguide.css";
 import Footer from "../../components/layout/main/footer"; // Import the footer
-import Header from "../../components/layout/main/header/index";
+import Header from "../../components/layout/main/header";
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <ReactLenis root>
