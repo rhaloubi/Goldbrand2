@@ -6,7 +6,7 @@ import "~/styles/normalize.css";
 import "~/styles/style.css";
 import "~/styles/styleguide.css";
 import Footer from "../../components/layout/main/footer"; // Import the footer
-import Header from "../../components/layout/main/header";
+import Header from "../../components/layout/main/header/header";
 import { Toaster } from '~/components/ui/sonner';
 
 
