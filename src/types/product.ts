@@ -8,7 +8,7 @@ export interface Product {
   gender: string
   created_at: string
   images: Array<{
-    image_path: string
+    image_url: string
   }>
   logo?: string
 }

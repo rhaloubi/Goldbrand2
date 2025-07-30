@@ -31,7 +31,7 @@ export const DesktopSidebar = ({
         case "type":
           return product.category === value;
         case "size":
-          return product.sizes?.includes(value) || false;
+          return product.sizes?.includes(value) ;
         case "gender":
           return product.gender === value;
         default:

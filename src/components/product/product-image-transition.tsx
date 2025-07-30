@@ -18,7 +18,7 @@ export const ProductImageTransition = ({ image1, image2, logo, isHovered }: Prod
   useEffect(() => {
     const imageElement = imageRef.current
     if (imageElement) {
-      gsap.fromTo(imageElement, { opacity: 0 }, { opacity: 1, duration: 1 })
+      gsap.fromTo(imageElement, { opacity: 0.9 }, { opacity: 1, duration: 1 })
     }
   }, [isHovered])
 
@@ -45,21 +45,12 @@ export const ProductImageTransition = ({ image1, image2, logo, isHovered }: Prod
       {currentImage && (
         <Image
           ref={imageRef}
-          src={currentImage}
+          src={currentImage} 
           alt="Product Image"
           fill
           className="object-cover"
           sizes="(max-width: 768px) 50vw, 33vw"
           onLoadingComplete={() => setIsLoading(false)}
-        />
-      )}
-      {logo && (
-        <Image
-          src="/mybrand-logo.webp"
-          alt="Brand logo"
-          width={50}
-          height={50}
-          className="absolute top-1 left-2 w-[25px] h-[25px] md:w-[50px] md:h-[50px]"
         />
       )}
     </div>

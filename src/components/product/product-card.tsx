@@ -63,8 +63,8 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       className="border border-gray-200 p-5 bg-black hover:bg-black transition duration-300 cursor-pointer"
     >
       <ProductImageTransition
-        image1={product.images[0]?.image_path}
-        image2={product.images[1]?.image_path}
+        image1={product.images?.[0]?.image_url || ''}
+        image2={product.images?.[1]?.image_url || ''}
         logo={product.logo}
         isHovered={isHovered}
       />
