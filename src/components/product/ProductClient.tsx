@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { Product, Filters, SelectedFilters } from '../../types/product';
 import { FilterSidebar } from './filter-sidebar';
 import { DesktopSidebar } from './desktop-sidebar';
@@ -13,6 +14,7 @@ type ProductClientProps = {
 };
 
 export default function ProductClient({ initialProducts }: ProductClientProps) {
+  const searchParams = useSearchParams();
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [currentPage, setCurrentPage] = useState(1);
   const [isSidebarVisible, setSidebarVisible] = useState(false);
@@ -38,16 +40,6 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
   });
 
   // Load filters from localStorage
-  useEffect(() => {
-    const categoryFromStorage = localStorage.getItem('selectedCategory');
-    const genderFromStorage = localStorage.getItem('selectedGender');
-    if (categoryFromStorage) setSelectedFilters((prev) => ({ ...prev, types: [categoryFromStorage] }));
-    if (genderFromStorage) setSelectedFilters((prev) => ({ ...prev, genders: [genderFromStorage] }));
-    return () => {
-      localStorage.removeItem('selectedCategory');
-      localStorage.removeItem('selectedGender');
-    };
-  }, []);
 
   // Update filters from initial products
   useEffect(() => {
@@ -127,7 +119,16 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
   const toggleHideSidebar = () => {
     setIsSidebarHidden(!isSidebarHidden)
   }
-
+  // Add this new useEffect to handle gender parameter
+  useEffect(() => {
+    const genderParam = searchParams.get('gender');
+    if (genderParam) {
+      setSelectedFilters(prev => ({
+        ...prev,
+        genders: [genderParam]
+      }));
+    }
+  }, [searchParams]);
 
 
   const filteredProducts = filterProducts(products);
@@ -207,3 +208,4 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
     </>
   );
 }
+

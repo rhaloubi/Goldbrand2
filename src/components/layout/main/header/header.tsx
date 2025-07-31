@@ -131,7 +131,7 @@ const Header = () => {
                 </li>
 
                 <li className="link large">
-                  <button onClick={() => handleGenderNavigation("male")} className="link-click">
+                  <button onClick={() => handleGenderNavigation("men")} className="link-click">
                     <div className="link-content">
                       <div className="link-text">
                         <span>Men</span>

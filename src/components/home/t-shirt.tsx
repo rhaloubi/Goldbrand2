@@ -11,7 +11,7 @@ interface Product {
   id: number;
   name: string;
   price: number;
-  sizes: { size: string }[];  // Updated from size: string
+  sizes: { size: string; size_type: 'ALPHA' | 'NUMERIC' }[];
   images: { image_url: string }[];
   category: string;
   created_at: string;
@@ -120,8 +120,29 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const router = useRouter();
 
   const handleClick = () => router.push(`/product/${product.id}`);
-  const allSizes = ["S", "M", "L", "XL", "2XL"];
-  const availableSizes = product.sizes.map(s => s.size);  // Updated
+  const allAlphaSizes = ["S", "M", "L", "XL", "2XL"];
+  const availableSizes = product.sizes.map(s => s.size);
+  const firstSizeType = product.sizes[0]?.size_type;
+
+  const renderSizes = () => {
+    if (firstSizeType === 'ALPHA') {
+      return allAlphaSizes.map((size) => (
+        <span
+          key={size}
+          className="mr-2"
+          style={{ color: availableSizes.includes(size) ? "white" : "#B43F3F" }}
+        >
+          {size}
+        </span>
+      ));
+    } else {
+      return availableSizes.map((size) => (
+        <span key={size} className="mr-2 text-white">
+          {size}
+        </span>
+      ));
+    }
+  };
 
   return (
     <div
@@ -144,15 +165,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
       ) : (
         <div className="text-sm text-white pt-4">
           <h2 className="text-white text-[30px] md:text-[30px]">
-            {allSizes.map((size) => (
-              <span
-                key={size}
-                className="mr-2"
-                style={{ color: availableSizes.includes(size) ? "white" : "#B43F3F" }}
-              >
-                {size}
-              </span>
-            ))}
+            {renderSizes()}
           </h2>
         </div>
       )}

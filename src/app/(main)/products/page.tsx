@@ -20,12 +20,10 @@ export default async function AllProductsPage() {
 
   return (
     <div className="w-screen bg-black min-h-screen">
-      {/* Header */}
       <div className="row-title text-center text-white pt-10 pb-8">
         <h2 className="text-4xl md:text-[65px] text-white mt-8 md:mt-[50px] font-bold">PRODUCTS PAGE :</h2>
       </div>
       <ProductClient initialProducts={initialProducts} />
-      {/* Footer */}
     </div>
   );
 }

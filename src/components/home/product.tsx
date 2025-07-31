@@ -13,10 +13,13 @@ interface Product {
   id: number;
   name: string;
   price: number;
-  sizes: { size: string }[];  // Updated from size: string
+  sizes: { size: string; size_type: 'ALPHA' | 'NUMERIC' }[];
   images: { image_url: string }[];
   created_at: string;
 }
+
+// The main Product component already has the size_type handling
+// Just add the loading state and image loading handling:
 
 const ProductSection: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -119,8 +122,29 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const handleMouseLeave = () => setIsHovered(false);
   const handleClick = () => router.push(`/product/${product.id}`);
 
-  const allSizes = ["S", "M", "L", "XL", "2XL","3XL","4XL"];
-  const availableSizes = product.sizes.map(s => s.size);  // Updated
+  const allAlphaSizes = ["S", "M", "L", "XL", "2XL","3XL","4XL"];
+  const availableSizes = product.sizes.map(s => s.size);
+  const firstSizeType = product.sizes[0]?.size_type;
+
+  const renderSizes = () => {
+    if (firstSizeType === 'ALPHA') {
+      return allAlphaSizes.map((size) => (
+        <span
+          key={size}
+          className="mr-2"
+          style={{ color: availableSizes.includes(size) ? "white" : "#B43F3F" }}
+        >
+          {size}
+        </span>
+      ));
+    } else {
+      return availableSizes.map((size) => (
+        <span key={size} className="mr-2 text-white">
+          {size}
+        </span>
+      ));
+    }
+  };
 
   return (
     <div
@@ -145,15 +169,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
       {isHovered && (
         <div className="text-sm text-white pt-4">
           <h2 className="text-white text-[30px] md:text-[30px]">
-            {allSizes.map((size) => (
-              <span
-                key={size}
-                className="mr-2"
-                style={{ color: availableSizes.includes(size) ? "white" : "#B43F3F" }}
-              >
-                {size}
-              </span>
-            ))}
+            {renderSizes()}
           </h2>
         </div>
       )}
@@ -161,12 +177,10 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   );
 };
 
-const ProductImageTransition: React.FC<{ image1?: string; image2?: string; isHovered: boolean }> = ({
-  image1,
-  image2,
-  isHovered,
-}) => {
+// Update ProductImageTransition to handle loading state:
+const ProductImageTransition: React.FC<{ image1?: string; image2?: string; isHovered: boolean }> = ({image1, image2, isHovered}) => {
   const imageRef = useRef<HTMLDivElement>(null);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
     if (imageRef.current) {
@@ -175,17 +189,18 @@ const ProductImageTransition: React.FC<{ image1?: string; image2?: string; isHov
   }, [isHovered]);
 
   return (
-    <div
-      ref={imageRef}
-      className="w-[230px] h-[250px] md:h-[22rem] md:w-full relative bg-white flex justify-center items-center border-2 border-white overflow-hidden"
-    >
+    <div ref={imageRef} className="w-[230px] h-[250px] md:h-[22rem] md:w-full relative bg-white flex justify-center items-center border-2 border-white overflow-hidden">
+      {!imageLoaded && (
+        <div className="absolute inset-0 bg-gray-700 animate-pulse" />
+      )}
       {image1 ? (
         <Image
           src={isHovered && image2 ? image2 : image1}
           alt="Product Image"
           fill
-          className="object-contain"
+          className={`object-contain transition-opacity duration-300 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
           sizes="(max-width: 768px) 100vw, 360px"
+          onLoad={() => setImageLoaded(true)}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
