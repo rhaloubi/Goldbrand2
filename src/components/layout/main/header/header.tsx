@@ -38,11 +38,10 @@ const Header = () => {
   }
 
   const handleGenderNavigation = (gender: string) => {
-    sessionStorage.setItem("selectedGender", gender)
-    if (window.location.pathname === "/AllProducts") {
+    if (window.location.pathname === "/products?gender=" + gender) {
       window.location.reload()
     } else {
-      router.push("/AllProducts")
+      router.push("/products?gender=" + gender)
     }
   }
 

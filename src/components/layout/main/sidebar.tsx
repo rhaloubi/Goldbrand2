@@ -107,21 +107,6 @@ useEffect(() => {
   }
 }, [cartItems])
 
-useEffect(() => {
-  // Updated fetchProducts with better error handling and assuming image_url
-  const fetchProducts = async () => {
-    try {
-      const response = await axios.get("/api/products");
-      const menProducts = response.data.filter((product: Product) => product.gender === "men");
-      const firstFiveMenProducts = menProducts.slice(0, 5);
-      setProducts(firstFiveMenProducts);
-    } catch (error) {
-      console.error("Error fetching products:", error);
-    }
-  };
-
-  fetchProducts();
-}, []);
 
   useEffect(() => {
     if (cartItems.length > 0) {
@@ -134,9 +119,9 @@ useEffect(() => {
     const fetchProducts = async () => {
       try {
         const response = await axios.get("/api/products")
-        const menProducts = response.data.filter((product: Product) => product.gender === "men")
-        const firstFiveMenProducts = menProducts.slice(0, 5)
-        setProducts(firstFiveMenProducts)
+       // const menProducts = response.data.filter((product: Product) => product.gender === "men")
+        //const firstFiveMenProducts = menProducts.slice(0, 5)
+        //setProducts(firstFiveMenProducts)
       } catch (error) {
         console.error("Error fetching products:", error)
       }
