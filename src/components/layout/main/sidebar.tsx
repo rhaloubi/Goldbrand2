@@ -138,6 +138,18 @@ useEffect(() => {
     const updatedCartItems = cartItems.filter((item) => !(item.id === id && item.size === size))
     setCartItems(updatedCartItems)
     setCartItemCount(updatedCartItems.length)
+    
+    // Update session storage
+    if (updatedCartItems.length > 0) {
+      sessionStorage.setItem("cartItems", JSON.stringify(updatedCartItems))
+      sessionStorage.setItem("cartTimestamp", Date.now().toString())
+    } else {
+      sessionStorage.removeItem("cartItems")
+      sessionStorage.removeItem("cartTimestamp")
+    }
+
+    // Dispatch custom event to notify other components
+    window.dispatchEvent(new CustomEvent('cartUpdated'))
   }
 
   const handleQuantityChange = (id: string, size: string, change: number) => {

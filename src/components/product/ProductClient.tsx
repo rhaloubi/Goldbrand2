@@ -12,6 +12,7 @@ import { Skeleton } from "../ui/skeleton"
 import { Input } from "../ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
 import { Button } from "../ui/button"
+import { toast } from "sonner"
 
 type ProductClientProps = {
   initialProducts: Product[]
@@ -288,3 +289,49 @@ const ProductCardSkeleton = () => {
     </div>
   )
 }
+
+
+const addToCart = (product: Product, selectedSize: string) => {
+  try {
+    // Get existing cart items
+    const existingCart = sessionStorage.getItem("cartItems")
+    const cartItems = existingCart ? JSON.parse(existingCart) : []
+
+    // Check if item with same product ID and size already exists
+    const existingItem = cartItems.find(
+      item => item.id === product.id && item.size === selectedSize
+    )
+
+    if (existingItem) {
+      toast.error(`${product.name} with size ${selectedSize} is already in your cart`)
+      return
+    }
+
+    // Add new item
+    const newItem = {
+      id: product.id,
+      name: product.name,
+      price: product.price.toString(),
+      image: product.images[0]?.image_url || "",
+      size: selectedSize,
+      quantity: 1
+    }
+
+    cartItems.push(newItem)
+
+    // Update session storage
+    sessionStorage.setItem("cartItems", JSON.stringify(cartItems))
+    sessionStorage.setItem("cartTimestamp", Date.now().toString())
+
+    // Notify other components
+    window.dispatchEvent(new CustomEvent('cartUpdated'))
+
+    // Show success toast
+    toast.success(`${product.name} has been added to your cart`)
+  } catch (error) {
+    console.error("Error adding to cart:", error)
+    setError("Failed to add item to cart")
+    toast.error("Failed to add item to cart")
+  }
+}
+

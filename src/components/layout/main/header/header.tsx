@@ -18,14 +18,28 @@ const Header = () => {
     setIsNavbarOpen((prev) => !prev)
   }
 
+  useEffect(() => {
+    // Listen for cart updates
+    const handleCartUpdate = () => {
+      if (!isSidebarVisible) {
+        toggleSidebar()
+      }
+    }
+
+    window.addEventListener('cartUpdated', handleCartUpdate)
+    return () => window.removeEventListener('cartUpdated', handleCartUpdate)
+  }, [isSidebarVisible])
+
   const toggleSidebar = () => {
     const sidebar = sidebarRef.current
-    gsap.to(sidebar, {
-      x: isSidebarVisible ? "100%" : "0%",
-      duration: 0.9,
-      ease: "power2.out",
-    })
-    setIsSidebarVisible(!isSidebarVisible)
+    if (sidebar) {
+      gsap.to(sidebar, {
+        x: isSidebarVisible ? "100%" : "0%",
+        duration: 0.9,
+        ease: "power2.out",
+      })
+      setIsSidebarVisible(!isSidebarVisible)
+    }
   }
 
   const closeSidebar = () => {

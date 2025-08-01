@@ -224,6 +224,11 @@ export default function ProductPage() {
 
   // Handle adding product to cart
   const handleAddToCart = () => {
+    if (!product) {
+      toast.error("Error", { description: "Product not found" })
+      return
+    }
+
     if (!selectedSize) {
       toast("Size Required", {
         description: "Please select a size before adding to cart",
@@ -231,9 +236,20 @@ export default function ProductPage() {
       return
     }
 
-    if (!product) return
-
     const cartItems = JSON.parse(sessionStorage.getItem("cartItems") || "[]")
+    
+    // Check if the same product with the same size already exists in cart
+    const existingItemIndex = cartItems.findIndex(
+      (item) => item.id === product.id && item.size === selectedSize
+    )
+  
+    if (existingItemIndex !== -1) {
+      toast("Item Already in Cart", {
+        description: `${product.name} (${selectedSize}) is already in your cart`,
+      })
+      return
+    }
+  
     const newCartItem = {
       id: product.id,
       name: product.name,
@@ -242,15 +258,15 @@ export default function ProductPage() {
       image: product.images[selectedImageIndex]?.image_url,
       quantity: 1,
     }
-
+  
     const updatedCartItems = [...cartItems, newCartItem]
     sessionStorage.setItem("cartItems", JSON.stringify(updatedCartItems))
     sessionStorage.setItem("cartTimestamp", Date.now().toString())
-
+  
     toast.success("Added to Cart", {
       description: `${product.name} (${selectedSize}) has been added to your cart`,
     })
-
+  
     // Trigger a custom event to update cart count
     window.dispatchEvent(new Event("cartUpdated"))
   }
