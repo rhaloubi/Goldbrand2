@@ -50,7 +50,7 @@ export const ProductImageTransition = ({ image1, image2, logo, isHovered }: Prod
           fill
           className="object-cover"
           sizes="(max-width: 768px) 50vw, 33vw"
-          onLoadingComplete={() => setIsLoading(false)}
+          onLoad={() => setIsLoading(false)}
         />
       )}
     </div>

@@ -1,89 +1,109 @@
-'use client';
+"use client"
 
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import type { Product, Filters, SelectedFilters } from '../../types/product';
-import { FilterSidebar } from './filter-sidebar';
-import { DesktopSidebar } from './desktop-sidebar';
-import { FilterToggleButton } from './filter-toggle-button';
-import { ProductCard } from './product-card';
-import { Pagination } from './pagination';
+import { useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import type { Product, Filters, SelectedFilters } from "../../types/product"
+import { FilterSidebar } from "./filter-sidebar"
+import { DesktopSidebar } from "./desktop-sidebar"
+import { FilterToggleButton } from "./filter-toggle-button"
+import { ProductCard } from "./product-card"
+import { Pagination } from "./pagination"
+import { Skeleton } from "../ui/skeleton"
+import { Input } from "../ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
+import { Button } from "../ui/button"
 
 type ProductClientProps = {
-  initialProducts: Product[];
-};
+  initialProducts: Product[]
+}
 
 export default function ProductClient({ initialProducts }: ProductClientProps) {
-  const searchParams = useSearchParams();
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isSidebarVisible, setSidebarVisible] = useState(false);
-  const [isSidebarHidden, setIsSidebarHidden] = useState(false);
-  const [sortOption, setSortOption] = useState('new-to-old');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 10000]);
-  const productsPerPage = 8;
+  const searchParams = useSearchParams()
+  const [products, setProducts] = useState<Product[]>(initialProducts)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [isSidebarVisible, setSidebarVisible] = useState(false)
+  const [isSidebarHidden, setIsSidebarHidden] = useState(false)
+  const [sortOption, setSortOption] = useState("new-to-old")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 10000])
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const productsPerPage = 8
 
   const [selectedFilters, setSelectedFilters] = useState<SelectedFilters>({
     brands: [],
     types: [],
     sizes: [],
     genders: [],
-  });
+  })
 
   const [filters, setFilters] = useState<Filters>({
     brands: [],
     types: [],
-    sizes: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
-    genders: ['men', 'women', 'kids'],
+    sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"],
+    genders: ["men", "women", "kids"],
     priceRange: [0, 100000],
-  });
-
-  // Load filters from localStorage
+  })
 
   // Update filters from initial products
   useEffect(() => {
-    const brands = [...new Set(initialProducts.map((p) => p.markname))];
-    const types = [...new Set(initialProducts.map((p) => p.category))];
-    const minPrice = Math.min(...initialProducts.map((p) => p.price));
-    const maxPrice = Math.max(...initialProducts.map((p) => p.price));
-    setFilters((prev) => ({ ...prev, brands, types, priceRange: [minPrice, maxPrice] }));
-    setPriceRange([minPrice, maxPrice]);
-    setProducts(sortProducts(initialProducts, sortOption));
-  }, [sortOption, initialProducts]);
+    try {
+      setIsLoading(true)
+      const brands = [...new Set(initialProducts.map((p) => p.markname))]
+      const types = [...new Set(initialProducts.map((p) => p.category))]
+      const minPrice = Math.min(...initialProducts.map((p) => p.price))
+      const maxPrice = Math.max(...initialProducts.map((p) => p.price))
+
+      setFilters((prev) => ({ ...prev, brands, types, priceRange: [minPrice, maxPrice] }))
+      setPriceRange([minPrice, maxPrice])
+      setProducts(sortProducts(initialProducts, sortOption))
+      setError(null)
+    } catch (err) {
+      setError("Failed to process products")
+      console.error("Error processing products:", err)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [sortOption, initialProducts])
 
   const sortProducts = (prods: Product[], option: string) => {
     return [...prods].sort((a, b) => {
       switch (option) {
-        case 'new-to-old':
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        case 'old-to-new':
-          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-        case 'price-low-to-high':
-          return a.price - b.price;
-        case 'price-high-to-low':
-          return b.price - a.price;
+        case "new-to-old":
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        case "old-to-new":
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        case "price-low-to-high":
+          return a.price - b.price
+        case "price-high-to-low":
+          return b.price - a.price
         default:
-          return 0;
+          return 0
       }
-    });
-  };
+    })
+  }
 
   const filterProducts = (prods: Product[]) => {
     if (!Array.isArray(prods)) {
-      console.error('prods is not an array:', prods);
-      return [];
+      console.error("prods is not an array:", prods)
+      return []
     }
     return prods.filter((product) => {
-      const matchesBrand = selectedFilters.brands.length === 0 || selectedFilters.brands.includes(product.markname);
-      const matchesType = selectedFilters.types.length === 0 || selectedFilters.types.includes(product.category);
-      const matchesSize = selectedFilters.sizes.length === 0 || (product.sizes && selectedFilters.sizes.some((size) => product.sizes.includes(size)));
-      const matchesGender = selectedFilters.genders.length === 0 || selectedFilters.genders.includes(product.gender);
-      const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1];
-      const matchesSearchQuery = product.name.toLowerCase().includes(searchQuery.toLowerCase()) || product.markname.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesBrand && matchesType && matchesSize && matchesGender && matchesPrice && matchesSearchQuery;
-    });
-  };
+      const matchesBrand = selectedFilters.brands.length === 0 || selectedFilters.brands.includes(product.markname)
+      const matchesType = selectedFilters.types.length === 0 || selectedFilters.types.includes(product.category)
+      const matchesSize =
+        selectedFilters.sizes.length === 0 ||
+        (product.sizes && selectedFilters.sizes.some((size) => product.sizes.includes(size)))
+      const matchesGender = selectedFilters.genders.length === 0 || selectedFilters.genders.includes(product.gender)
+      const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1]
+      const matchesSearchQuery =
+        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.markname.toLowerCase().includes(searchQuery.toLowerCase())
+
+      return matchesBrand && matchesType && matchesSize && matchesGender && matchesPrice && matchesSearchQuery
+    })
+  }
 
   const toggleFilter = (category: keyof SelectedFilters, value: string) => {
     setSelectedFilters((prevFilters) => {
@@ -100,12 +120,10 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
         }
       }
     })
-  };
+  }
 
-
-
-  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSortOption(e.target.value)
+  const handleSortChange = (value: string) => {
+    setSortOption(value)
   }
 
   const handlePriceChange = (range: [number, number]) => {
@@ -119,40 +137,54 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
   const toggleHideSidebar = () => {
     setIsSidebarHidden(!isSidebarHidden)
   }
-  // Add this new useEffect to handle gender parameter
+
+  // Handle gender parameter
   useEffect(() => {
-    const genderParam = searchParams.get('gender');
+    const genderParam = searchParams.get("gender")
     if (genderParam) {
-      setSelectedFilters(prev => ({
+      setSelectedFilters((prev) => ({
         ...prev,
-        genders: [genderParam]
-      }));
+        genders: [genderParam],
+      }))
     }
-  }, [searchParams]);
+  }, [searchParams])
 
+  const filteredProducts = filterProducts(products)
+  const indexOfLastProduct = currentPage * productsPerPage
+  const indexOfFirstProduct = indexOfLastProduct - productsPerPage
+  const currentProducts = filteredProducts.slice(indexOfFirstProduct, indexOfLastProduct)
+  const totalPages = Math.ceil(filteredProducts.length / productsPerPage)
 
-  const filteredProducts = filterProducts(products);
-  const indexOfLastProduct = currentPage * productsPerPage;
-  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
-  const currentProducts = filteredProducts.slice(indexOfFirstProduct, indexOfLastProduct);
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px] text-white">
+        <div className="text-center">
+          <p className="text-xl mb-4">Error loading products</p>
+          <Button onClick={() => window.location.reload()} variant="outline" className="text-white border-white">
+            Try Again
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
-  if (initialProducts.length === 0) {
-    return <div className="text-white">Error fetching products. Please try again later.</div>;
+  if (initialProducts.length === 0 && !isLoading) {
+    return <div className="text-white text-center py-8">No products found. Please try again later.</div>
   }
 
   return (
     <>
       {/* Search Bar */}
       <div className="mb-6">
-        <input
+        <Input
           type="text"
           placeholder="Search products"
-          className="border-b pt-2 pb-2 pr-3 mr-4 ml-4 pl-7 sm:ml-5 sm:mr-7 w-full bg-black text-white"
+          className="border-b pt-2 pb-2 pr-3 mr-4 ml-4 pl-7 sm:ml-5 sm:mr-7 w-full bg-black text-white border-white"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
       </div>
+
       {/* Controls */}
       <div className="border-b flex flex-col sm:flex-row items-center sm:justify-between sm:pr-8 sm:pl-8 pb-4">
         <FilterToggleButton toggleVisibility={() => setSidebarVisible(!isSidebarVisible)} />
@@ -166,27 +198,43 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
           handlePriceChange={setPriceRange}
           products={products}
         />
+
         <div className="flex-1 flex justify-center">
-          <button className="text-sm hidden sm:block" onClick={() => setIsSidebarHidden(!isSidebarHidden)}>
-            <h2 className="text-gray-400 hover:underline hover:text-[#F9D00F]" style={{ fontSize: '20px' }}>
-              {isSidebarHidden ? 'Show Sidebar' : 'Hide Sidebar'}
-            </h2>
-          </button>
-        </div>
-        <div className="w-full sm:w-auto p-3 sm:flex-row sm:justify-end gap-4 sm:gap-6 border-b border-t sm:border-none">
-          <select
-            className="font-formula-condensed font-bold uppercase text-white bg-black text-lg leading-tight"
-            value={sortOption}
-            onChange={(e) => setSortOption(e.target.value)}
+          <Button
+            variant="ghost"
+            className="text-sm hidden sm:block hover:bg-transparent"
+            onClick={() => setIsSidebarHidden(!isSidebarHidden)}
           >
-            <option value="new-to-old">Date, new to old</option>
-            <option value="old-to-new">Date, old to new</option>
-            <option value="price-low-to-high">Price, low to high</option>
-            <option value="price-high-to-low">Price, high to low</option>
-          </select>
+            <h2 className="text-gray-400 hover:underline hover:text-[#F9D00F]" style={{ fontSize: "20px" }}>
+              {isSidebarHidden ? "Show Sidebar" : "Hide Sidebar"}
+            </h2>
+          </Button>
+        </div>
+
+        <div className="w-full sm:w-auto p-3 sm:flex-row sm:justify-end gap-4 sm:gap-6 border-b border-t sm:border-none">
+          <Select value={sortOption} onValueChange={handleSortChange}>
+            <SelectTrigger className="font-formula-condensed font-bold uppercase text-white bg-black text-lg leading-tight border-none">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-black border-white">
+              <SelectItem value="new-to-old" className="text-white hover:bg-gray-800">
+                Date, new to old
+              </SelectItem>
+              <SelectItem value="old-to-new" className="text-white hover:bg-gray-800">
+                Date, old to new
+              </SelectItem>
+              <SelectItem value="price-low-to-high" className="text-white hover:bg-gray-800">
+                Price, low to high
+              </SelectItem>
+              <SelectItem value="price-high-to-low" className="text-white hover:bg-gray-800">
+                Price, high to low
+              </SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
-      <div className="flex flex-col sm:flex-row mb-10">
+
+      <div className="flex flex-col sm:flex-row ">
         <DesktopSidebar
           isSidebarHidden={isSidebarHidden}
           filters={filters}
@@ -196,16 +244,46 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
           handlePriceChange={setPriceRange}
           products={products}
         />
+
         <div
-          className={`w-full ${isSidebarHidden ? 'sm:w-full' : 'sm:w-2/3'} border grid grid-cols-2 ${isSidebarHidden ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} transition-all duration-1400 ease-in-out`}
+          className={`w-full ${isSidebarHidden ? "sm:w-full" : "sm:w-2/3"} border grid grid-cols-2 ${
+            isSidebarHidden ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          } transition-all duration-1400 ease-in-out `}
         >
-          {currentProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+          {isLoading
+            ? // Loading skeletons
+              Array.from({ length: productsPerPage }).map((_, index) => (
+                <ProductCardSkeleton key={`product-skeleton-${index}`} />
+              ))
+            : currentProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+
+          {!isLoading && currentProducts.length === 0 && (
+            <div className="col-span-full text-center text-white py-8">
+              <p className="text-xl">No products match your filters</p>
+              <p className="text-gray-400 mt-2">Try adjusting your search criteria</p>
+            </div>
+          )}
         </div>
       </div>
+      {!isLoading &&  (
+        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+      )}
+
     </>
-  );
+  )
 }
 
+const ProductCardSkeleton = () => {
+  return (
+    <div className="border border-gray-200 p-5 bg-black">
+      {/* Image Skeleton */}
+      <Skeleton className="w-full h-[250px] md:h-[300px] bg-gray-700 mb-4" />
+
+      {/* Content Skeleton */}
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-3/4 bg-gray-600 mx-auto" />
+        <Skeleton className="h-5 w-1/2 bg-gray-600 mx-auto" />
+      </div>
+    </div>
+  )
+}

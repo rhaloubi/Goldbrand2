@@ -1,31 +1,97 @@
-"use client";
+"use client"
 
-import React , { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
-import { gsap } from "gsap";
-import { toast } from "sonner";
-import { Button } from "~/components/ui/button";
-import { Badge } from "~/components/ui/badge";
-import { Heart, ShoppingCart } from "lucide-react";
+import type React from "react"
+import { useState, useEffect, useRef } from "react"
+import Image from "next/image"
+import { useParams, useRouter } from "next/navigation"
+import { gsap } from "gsap"
+import { toast } from "sonner"
+import { Button } from "~/components/ui/button"
+import { Badge } from "~/components/ui/badge"
+import { Card, CardContent } from "~/components/ui/card"
+import { Skeleton } from "~/components/ui/skeleton"
+import { Separator } from "~/components/ui/separator"
+import { Heart, ShoppingCart, AlertCircle, RefreshCw } from "lucide-react"
 
 interface Product {
-  id: number;
-  name: string;
-  price: number;
-  images: { image_url: string }[];
-  sizes: { size: string }[];
-  gender: string;
-  sku: string;
-  details: string;
-  created_at: string;  // Added for consistency
+  id: number
+  name: string
+  price: number
+  images: { image_url: string }[]
+  sizes: { size: string }[]
+  gender: string
+  sku: string
+  details: string
+  created_at: string
 }
 
-const Loading = () => (
-  <div className="flex items-center justify-center min-h-screen">
-    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-yellow-500"></div>
-  </div>
-);
+const ProductPageSkeleton = () => (
+  <main className="main bg-black text-white min-h-screen" id="main">
+    <div className="main-wrap" id="main-wrap">
+      <div className="flex flex-col md:flex-row justify-center items-start p-5 pt-20">
+        {/* Sidebar Thumbnails Skeleton */}
+        <div className="flex md:flex-col flex-row items-center sm:space-y-4 md:mr-4 md:w-[70px] md:pr-2 mb-4 md:mb-0 w-[150px] space-x-3">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <Skeleton key={idx} className="w-16 h-16 bg-gray-700" />
+          ))}
+        </div>
+
+        <div className="flex flex-col md:flex-row flex-grow space-x-0 md:space-x-8">
+          {/* Main Image Skeleton */}
+          <div className="flex-1 flex justify-center items-center relative w-full md:w-auto mb-4 md:mb-0">
+            <Skeleton className="w-full h-[50vh] md:h-[580px] bg-gray-700" />
+          </div>
+
+          {/* Product Details Skeleton */}
+          <div className="flex-1 pl-0 md:pl-8 space-y-4">
+            <Skeleton className="h-12 w-3/4 bg-gray-700" />
+            <Skeleton className="h-8 w-1/3 bg-gray-700" />
+
+            {/* Size Selection Skeleton */}
+            <div className="flex flex-wrap space-x-2 space-y-2">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <Skeleton key={idx} className="w-12 h-10 bg-gray-700" />
+              ))}
+            </div>
+
+            {/* Buttons Skeleton */}
+            <div className="flex space-x-4">
+              <Skeleton className="h-12 flex-1 bg-gray-700" />
+              <Skeleton className="h-12 w-16 bg-gray-700" />
+            </div>
+
+            {/* Accordions Skeleton */}
+            <div className="space-y-4 mt-8">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-12 w-full bg-gray-700" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+)
+
+const ErrorState = ({ onRetry }: { onRetry: () => void }) => (
+  <main className="main bg-black text-white min-h-screen flex items-center justify-center">
+    <Card className="bg-gray-900 border-gray-700 p-8 text-center">
+      <CardContent className="space-y-4">
+        <AlertCircle className="h-16 w-16 text-red-500 mx-auto" />
+        <h2 className="text-2xl font-bold text-white">Product Not Found</h2>
+        <p className="text-gray-400">The product you're looking for doesn't exist or has been removed.</p>
+        <Button
+          onClick={onRetry}
+          variant="outline"
+          className="text-white border-white hover:bg-gray-800 bg-transparent"
+        >
+          <RefreshCw className="mr-2 h-4 w-4" />
+          Try Again
+        </Button>
+      </CardContent>
+    </Card>
+  </main>
+)
 
 const Accordion = ({ title, children }: { title: string; children: React.ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -45,55 +111,62 @@ const Accordion = ({ title, children }: { title: string; children: React.ReactNo
 };
 
 export default function ProductPage() {
-  const params = useParams();
-  const router = useRouter();
-  const id = params?.id as string;
+  const params = useParams()
+  const router = useRouter()
+  const id = params?.id as string
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [selectedSize, setSelectedSize] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [product, setProduct] = useState<Product | null>(null)
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [selectedSize, setSelectedSize] = useState("")
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [imageLoading, setImageLoading] = useState(true)
+  const [currentImageLoaded, setCurrentImageLoaded] = useState(false)
 
   const timerLineRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
+  const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
-  const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"];
-  const availableSizes = product ? product.sizes.map(s => s.size) : [];
+  const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"]
+  const availableSizes = product ? product.sizes.map((s) => s.size) : []
 
-  useEffect(() => {
-    const fetchProduct = async () => {
-      if (!id) return;
+  const fetchProduct = async () => {
+    if (!id) return
 
-      try {
-        setLoading(true);
-        const response = await fetch(`/api/products/${id}`);
-        const data = await response.json();
-        if (data.success) {
-          setProduct(data.data);
-        } else {
-          throw new Error("Failed to fetch product");
-        }
-      } catch (error) {
-        console.error("Error fetching product:", error);
-        toast.error("Error", { description: "Failed to load product details" });
-      } finally {
-        setLoading(false);
+    try {
+      setLoading(true)
+      setError(null)
+      const response = await fetch(`/api/products/${id}`)
+      const data = await response.json()
+
+      if (data.success) {
+        setProduct(data.data)
+      } else {
+        throw new Error("Failed to fetch product")
       }
-    };
-
-    fetchProduct();
-  }, [id]);
+    } catch (error) {
+      console.error("Error fetching product:", error)
+      setError("Failed to load product details")
+      toast.error("Error", { description: "Failed to load product details" })
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    const userToken = sessionStorage.getItem("authToken");
-    setIsLoggedIn(!!userToken);
-  }, []);
+    fetchProduct()
+  }, [id])
+
+  useEffect(() => {
+    const userToken = sessionStorage.getItem("authToken")
+    setIsLoggedIn(!!userToken)
+  }, [])
 
   // Handle image rotation
   useEffect(() => {
     if (product && product.images.length > 1) {
-      const interval = setInterval(() => {
+      intervalRef.current = setInterval(() => {
         updateImageIndex()
         // Reset and animate the timer line
         if (timerLineRef.current) {
@@ -105,13 +178,18 @@ export default function ProductPage() {
         }
       }, 11000)
 
-      return () => clearInterval(interval)
+      return () => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current)
+        }
+      }
     }
   }, [product])
 
   // Update image index for rotation
   const updateImageIndex = () => {
     if (imageRef.current && product) {
+      setCurrentImageLoaded(false)
       gsap.to(imageRef.current, {
         opacity: 0,
         scale: 0.95,
@@ -119,17 +197,35 @@ export default function ProductPage() {
         onComplete: () => {
           setSelectedImageIndex((prevIndex) => (prevIndex + 1) % product.images.length)
           if (imageRef.current) {
-            gsap.fromTo(imageRef.current, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 0.5 })
+            gsap.fromTo(
+              imageRef.current,
+              { opacity: 0, scale: 1.05 },
+              {
+                opacity: 1,
+                scale: 1,
+                duration: 0.5,
+                onComplete: () => setCurrentImageLoaded(true),
+              },
+            )
           }
         },
       })
     }
   }
 
+  // Handle manual image selection
+  const handleImageSelect = (index: number) => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current)
+    }
+    setCurrentImageLoaded(false)
+    setSelectedImageIndex(index)
+  }
+
   // Handle adding product to cart
   const handleAddToCart = () => {
     if (!selectedSize) {
-      toast("Size Required",{
+      toast("Size Required", {
         description: "Please select a size before adding to cart",
       })
       return
@@ -143,7 +239,7 @@ export default function ProductPage() {
       name: product.name,
       price: product.price,
       size: selectedSize,
-      image: product.images[selectedImageIndex]?.image_path,
+      image: product.images[selectedImageIndex]?.image_url,
       quantity: 1,
     }
 
@@ -151,7 +247,7 @@ export default function ProductPage() {
     sessionStorage.setItem("cartItems", JSON.stringify(updatedCartItems))
     sessionStorage.setItem("cartTimestamp", Date.now().toString())
 
-    toast.success("Added to Cart",{
+    toast.success("Added to Cart", {
       description: `${product.name} (${selectedSize}) has been added to your cart`,
     })
 
@@ -168,30 +264,13 @@ export default function ProductPage() {
 
     if (!product) return
 
-   /* const token = sessionStorage.getItem("authToken")
-    try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/wishlist/add`,
-        { product_id: product.id },
-        { headers: { Authorization: `Bearer ${token}` } },
-      )
-
-      toast({
-        title: "Added to Wishlist",
-        description: `${product.name} has been added to your wishlist`,
-      })
-    } catch (error: any) {
-      const errorMessage = error.response?.data?.message || "Failed to add product to wishlist"
-      toast({
-        title: "Error",
-        description: errorMessage,
-        variant: "destructive",
-      })
-    }*/
+    toast.success("Added to Wishlist", {
+      description: `${product.name} has been added to your wishlist`,
+    })
   }
 
-  if (loading) return <Loading />;
-  if (!product) return <div className="text-center py-20">Product not found</div>;
+  if (loading) return <ProductPageSkeleton />
+  if (error || !product) return <ErrorState onRetry={fetchProduct} />
 
   return (
     <main className="main bg-black text-white min-h-screen" id="main">
@@ -202,15 +281,15 @@ export default function ProductPage() {
             {product.images.map((img, idx) => (
               <div
                 key={idx}
-                onClick={() => setSelectedImageIndex(idx)}
-                className="cursor-pointer"
+                onClick={() => handleImageSelect(idx)}
+                className="cursor-pointer relative"
                 style={{
-                  border: `1px solid ${selectedImageIndex === idx ? "#FFC100" : "transparent"}`,
+                  border: `2px solid ${selectedImageIndex === idx ? "#FFC100" : "transparent"}`,
                   borderRadius: "4px",
-                  padding: "1px",
+                  padding: "2px",
                 }}
               >
-                <Image
+                 <Image
                   src={img.image_url || "/placeholder.svg"} width={100} height={100}
                   alt={`Thumbnail ${idx + 1}`}
                   className={`w-full cursor-pointer border-2 ${
@@ -231,20 +310,24 @@ export default function ProductPage() {
           <div className="flex flex-col md:flex-row flex-grow space-x-0 md:space-x-8">
             {/* Main Product Image */}
             <div className="flex-1 flex justify-center items-center relative w-full md:w-auto mb-4 md:mb-0">
-              <Image
-                ref={imageRef} width={100} height={100}
-                src={product.images[selectedImageIndex]?.image_url || "/placeholder.svg"}
-                alt="Main Product"
-                className="w-full h-[50vh] md:h-[580px] object-cover border-6 border-gray-800"
-                style={{
-                  borderRadius: "4px",
-                }}
-                loading="lazy"  // Lazy load
-                            sizes="(max-width: 768px) 100vw, 35vw"    
-              />
+              <div className="relative w-full h-[50vh] md:h-[580px]">
+                {!currentImageLoaded && <Skeleton className="absolute inset-0 bg-gray-700 rounded" />}
+                <Image
+                  ref={imageRef}
+                  fill
+                  src={product.images[selectedImageIndex]?.image_url || "/placeholder.svg"}
+                  alt="Main Product"
+                  className={`object-cover border-4 border-gray-800 rounded transition-opacity duration-500 ${
+                    currentImageLoaded ? "opacity-100" : "opacity-0"
+                  }`}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  priority
+                  onLoad={() => setCurrentImageLoaded(true)}
+                />
+              </div>
               <div
                 ref={timerLineRef}
-                className="absolute bottom-0 left-0 h-1 w-full md:w-auto"
+                className="absolute bottom-0 left-0 h-1 w-full"
                 style={{ backgroundColor: "#FFC100" }}
               />
             </div>
@@ -252,57 +335,60 @@ export default function ProductPage() {
             {/* Product Details and Purchase Options */}
             <div className="flex-1 pl-0 md:pl-8">
               <h1 className="text-4xl md:text-6xl font-bold mb-4 text-gray-200">
-                {product.name} <span className="font-black">[</span> {product.gender.toUpperCase() || "U"} 
+                {product.name} <span className="font-black">[</span> {product.gender.toUpperCase() || "U"}{" "}
                 <span className="font-black">]</span>
               </h1>
-              <h2 className="text-2xl md:text-3xl text-gray-200 mb-4">DH {product.price}</h2>
+              <h2 className="text-2xl md:text-3xl text-gray-200 mb-6">DH {product.price}</h2>
 
               {/* Size Selection */}
-              <div className="flex flex-wrap md:items-center space-x-2 md:space-x-4 mb-4">
-  {allSizes.map((size, idx) => (
-    <label key={idx} className="flex items-center">
-      <input
-        type="radio"
-        name="size"
-        value={size}
-        onChange={() => setSelectedSize(size)}
-        checked={selectedSize === size}
-        className="hidden"
-        disabled={!availableSizes.includes(size)}
-      />
-      <Badge
-        variant={selectedSize === size && availableSizes.includes(size) ? "default" : "secondary"}
-        className={`cursor-pointer py-2 px-4 text-white font-bold border rounded-full transition duration-200 ${
-          selectedSize === size && availableSizes.includes(size)
-            ? "bg-yellow-500 border-yellow-500 hover:bg-yellow-400"
-            : availableSizes.includes(size)
-              ? "bg-gray-700 border-gray-600 hover:bg-yellow-400"
-              : "bg-red-500 border-red-500 cursor-not-allowed"  // Red for unavailable, like in product.tsx
-        }`}
-      >
-        {size}
-      </Badge>
-                  </label>
-                ))}
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold mb-3 text-gray-200">Select Size:</h3>
+                <div className="flex flex-wrap gap-2">
+                  {allSizes.map((size) => (
+                    <label key={size} className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="size"
+                        value={size}
+                        onChange={() => setSelectedSize(size)}
+                        checked={selectedSize === size}
+                        className="hidden"
+                        disabled={!availableSizes.includes(size)}
+                      />
+                      <Badge
+                        variant={selectedSize === size && availableSizes.includes(size) ? "default" : "secondary"}
+                        className={`cursor-pointer py-2 px-4 text-white font-bold border rounded-full transition duration-200 ${
+                          selectedSize === size && availableSizes.includes(size)
+                            ? "bg-yellow-500 border-yellow-500 hover:bg-yellow-400"
+                            : availableSizes.includes(size)
+                              ? "bg-gray-700 border-gray-600 hover:bg-yellow-400"
+                              : "bg-red-500 border-red-500 cursor-not-allowed opacity-50"
+                        }`}
+                      >
+                        {size}
+                      </Badge>
+                    </label>
+                  ))}
+                </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap space-x-4 space-y-0 mb-6">
+              <div className="flex flex-col sm:flex-row gap-4 mb-6">
                 <Button
                   onClick={handleAddToCart}
-                  className="flex-shrink-0 w-[80%] bg-yellow-500 text-gray-800 font-bold py-2 px-6 rounded-full hover:bg-yellow-600 transition duration-300"
+                  className="flex-1 bg-yellow-500 text-gray-800 font-bold py-3 px-6 rounded-full hover:bg-yellow-600 transition duration-300 text-lg"
                   size="lg"
                 >
                   <ShoppingCart className="mr-2 h-5 w-5" />
                   <span className="text-[25px] md:text-[25px]">ADD TO CART</span>
                 </Button>
-
                 <Button
                   onClick={handleAddToWishlist}
                   variant="secondary"
-                  className="flex-shrink-0 w-[15%] bg-gray-700 text-gray-200 font-bold py-3 px-6 rounded-full hover:bg-gray-800 transition duration-300 flex justify-center items-center"
+                  className="bg-gray-700 text-gray-200 font-bold py-3 px-6 rounded-full hover:bg-gray-800 transition duration-300"
+                  size="lg"
                 >
-                  <Heart className="h-6 w-6" />
+                  <Heart className="h-5 w-5" />
                 </Button>
               </div>
 
@@ -323,5 +409,5 @@ export default function ProductPage() {
         </div>
       </div>
     </main>
-  );
+  )
 }

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import type { Product } from "~/types/product"
 import { ProductImageTransition } from "./product-image-transition"
+import { Card } from "../ui/card"
 
 interface ProductCardProps {
   product: Product
@@ -14,71 +15,82 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const router = useRouter()
 
   const handleProductClick = () => {
-    router.push(`/product/${product.id}`)
+    router.push(`/products/${product.id}`)
   }
 
   const alphaSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"]
   const availableSizes = Array.isArray(product.sizes) ? product.sizes : []
-
-  const isNumeric = availableSizes.length > 0 && availableSizes.every(size => !isNaN(parseInt(size)))
+  const isNumeric = availableSizes.length > 0 && availableSizes.every((size) => !isNaN(Number.parseInt(size)))
 
   const renderSizes = () => {
     if (isNumeric) {
       // For numeric, show available sizes sorted
-      const sortedNumeric = [...availableSizes].sort((a, b) => parseInt(a) - parseInt(b))
+      const sortedNumeric = [...availableSizes].sort((a, b) => Number.parseInt(a) - Number.parseInt(b))
       return (
-        <h2 className="text-white" style={{ fontSize: "25px", letterSpacing: "0.3em" }}>
+        <div className="text-white text-lg md:text-xl flex flex-wrap justify-center gap-2">
           {sortedNumeric.map((size, index) => (
-            <span key={index} style={{ marginRight: "0.5em", color: "white" }}>
+            <span key={index} className="text-white">
               {size}
             </span>
           ))}
-        </h2>
+        </div>
       )
     } else {
       // For alpha, show all with availability
       return (
-        <h2 className="text-white" style={{ fontSize: "25px", letterSpacing: "0.3em" }}>
+        <div className="text-white text-lg md:text-xl flex flex-wrap justify-center gap-2">
           {alphaSizes.map((size) => (
             <span
               key={size}
               style={{
-                marginRight: "0.5em",
                 color: availableSizes.includes(size) ? "white" : "#B43F3F",
               }}
             >
               {size}
             </span>
           ))}
-        </h2>
+        </div>
       )
     }
   }
 
   return (
-    <div
+    <Card
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={handleProductClick}
-      className="border border-gray-200 p-5 bg-black hover:bg-black transition duration-300 cursor-pointer"
+      className="border border-gray-200 p-5 bg-black hover:bg-black rounded-[0px] transition duration-300 cursor-pointer"
     >
       <ProductImageTransition
-        image1={product.images?.[0]?.image_url || ''}
-        image2={product.images?.[1]?.image_url || ''}
+        image1={product.images?.[0]?.image_url || ""}
+        image2={product.images?.[1]?.image_url || ""}
         logo={product.logo}
         isHovered={isHovered}
       />
 
-      <div className={`block my-4 ${isHovered ? "hidden" : "block"}`}>
-        <h2 className="font-bold mb-2 text-gray-200 text-center" style={{ fontSize: "23px" }}>
-          {product.name}
-        </h2>
-        <h2 className="text-lg font-semibold text-gray-200 text-center">{`DH ${product.price}`}</h2>
-      </div>
+      {/* Fixed Height Content Container to Prevent Layout Shift */}
+      <div className="h-[100px] flex flex-col justify-start mt-4 relative">
+        {/* Product Info - Always Present but Hidden on Hover */}
+        <div
+          className={`transition-all duration-300 ease-in-out text-center ${
+            isHovered ? "opacity-0 transform -translate-y-2" : "opacity-100 transform translate-y-0"
+          }`}
+        >
+          <h2 className="font-bold mb-2 text-gray-200 text-lg md:text-[33px] line-clamp-2" >
+            {product.name}
+          </h2>
+          <h2 className="text-lg font-semibold text-gray-200">{`DH ${product.price}`}</h2>
+        </div>
 
-      <div className={`text-sm text-gray-200 mt-2 ${isHovered ? "block" : "hidden"} text-center`}>
-        {renderSizes()}
+        {/* Sizes - Shown on Hover */}
+        <div
+          className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out ${
+            isHovered ? "opacity-100 transform translate-y-0" : "opacity-0 transform translate-y-2"
+          }`}
+        >
+          {renderSizes()}
+        </div>
       </div>
-    </div>
+    </Card>
   )
 }
