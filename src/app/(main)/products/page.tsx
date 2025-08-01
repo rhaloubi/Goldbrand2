@@ -1,12 +1,22 @@
 import type { Product } from '../../../types/product';
 import ProductClient from '../../../components/product/ProductClient';
+import { Suspense } from 'react';
 
 async function getProducts() {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`);
+
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+    const response = await fetch(`${baseUrl}/api/products`, {
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    
     if (!response.ok) {
-      throw new Error('Failed to fetch products');
+      throw new Error(`Failed to fetch products: ${response.status}`);
     }
+    
     const jsonResponse = await response.json();
     return jsonResponse.data || [];
   } catch (error) {
@@ -23,7 +33,9 @@ export default async function AllProductsPage() {
       <div className="row-title text-center text-white pt-10 pb-8">
         <h2 className="text-4xl md:text-[65px] text-white mt-8 md:mt-[50px] font-bold">PRODUCTS PAGE :</h2>
       </div>
-      <ProductClient initialProducts={initialProducts} />
+      <Suspense fallback={<div className="text-white text-center py-8">Loading products...</div>}>
+        <ProductClient initialProducts={initialProducts} />
+      </Suspense>
     </div>
   );
 }
