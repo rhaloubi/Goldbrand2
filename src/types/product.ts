@@ -4,7 +4,7 @@ export interface Product {
   price: number
   markname: string
   category: string
-  sizes: string[]  // Changed from size: string
+  sizes: { size: string; size_type: "ALPHA" | "NUMERIC" }[]
   gender: string
   created_at: string
   images: Array<{

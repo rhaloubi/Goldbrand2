@@ -30,8 +30,6 @@ export const DesktopSidebar = ({
           return product.markname === value;
         case "type":
           return product.category === value;
-        case "size":
-          return product.sizes?.includes(value) ;
         case "gender":
           return product.gender === value;
         default:
@@ -90,27 +88,6 @@ export const DesktopSidebar = ({
         </ul>
       </Accordion>
 
-      <Accordion title="Size">
-        <ul className="mt-2 space-y-3 p-3">
-          {filters.sizes.map((size, index) => {
-            const productCount = getProductCount("size", size)
-            return (
-              <li key={index} className="flex justify-between items-center">
-                <label className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    checked={selectedFilters.sizes.includes(size)}
-                    onChange={() => toggleFilter("sizes", size)}
-                    className="form-checkbox h-5 w-5 text-[#FFC100] border-gray-300 rounded-full focus:ring-[#FFC100] checked:bg-[#FFC100] checked:border-[#FFC100]"
-                  />
-                  <span className="text-gray-200">{size}</span>
-                </label>
-                <span className="text-gray-400">({productCount})</span>
-              </li>
-            )
-          })}
-        </ul>
-      </Accordion>
 
       <Accordion title="Gender">
         <ul className="mt-2 space-y-3 p-3">

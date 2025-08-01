@@ -41,7 +41,7 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
   const [filters, setFilters] = useState<Filters>({
     brands: [],
     types: [],
-    sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45"],
     genders: ["men", "women", "kids"],
     priceRange: [0, 100000],
   })
@@ -54,8 +54,9 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
       const types = [...new Set(initialProducts.map((p) => p.category))]
       const minPrice = Math.min(...initialProducts.map((p) => p.price))
       const maxPrice = Math.max(...initialProducts.map((p) => p.price))
-
-      setFilters((prev) => ({ ...prev, brands, types, priceRange: [minPrice, maxPrice] }))
+      const sizes = [...new Set(initialProducts.flatMap(p => p.sizes.map(s => s.size)))]
+  
+      setFilters((prev) => ({ ...prev, brands, types, sizes, priceRange: [minPrice, maxPrice] }))
       setPriceRange([minPrice, maxPrice])
       setProducts(sortProducts(initialProducts, sortOption))
       setError(null)
@@ -94,7 +95,7 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
       const matchesType = selectedFilters.types.length === 0 || selectedFilters.types.includes(product.category)
       const matchesSize =
         selectedFilters.sizes.length === 0 ||
-        (product.sizes && selectedFilters.sizes.some((size) => product.sizes.includes(size)))
+        selectedFilters.sizes.some(size => product.sizes.some(s => s.size === size))
       const matchesGender = selectedFilters.genders.length === 0 || selectedFilters.genders.includes(product.gender)
       const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1]
       const matchesSearchQuery =

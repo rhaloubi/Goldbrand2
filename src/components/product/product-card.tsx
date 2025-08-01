@@ -19,11 +19,11 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   }
 
   const alphaSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"]
-  const availableSizes = Array.isArray(product.sizes) ? product.sizes : []
-  const isNumeric = availableSizes.length > 0 && availableSizes.every((size) => !isNaN(Number.parseInt(size)))
+  const availableSizes = product.sizes.map(s => s.size)
+  const firstSizeType = product.sizes[0]?.size_type
 
   const renderSizes = () => {
-    if (isNumeric) {
+    if (firstSizeType === "NUMERIC") {
       // For numeric, show available sizes sorted
       const sortedNumeric = [...availableSizes].sort((a, b) => Number.parseInt(a) - Number.parseInt(b))
       return (
