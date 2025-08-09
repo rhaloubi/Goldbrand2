@@ -8,8 +8,11 @@ import "~/styles/styleguide.css"
 import Footer from "../../components/layout/main/footer"
 import Header from "../../components/layout/main/header/header"
 import { Toaster } from "~/components/ui/sonner"
+import { verifyAuth } from "~/lib/auth-middleware"
 
-export default function MainLayout({ children }: { children: React.ReactNode }) {
+export default async function MainLayout({ children }: { children: React.ReactNode }) {
+  const user : unknown = await verifyAuth()
+
   return (
     <ReactLenis root>
       <Template>

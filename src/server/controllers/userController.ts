@@ -58,3 +58,54 @@ export const login = async (body: unknown) => {
     return NextResponse.json({ success: false, message: 'Internal server error', error: error instanceof Error ? error.message : 'Unknown error' }, { status: 500 });
   }
 };
+
+export const verifyUser = async (headers: { authorization?: string }) => {
+  try {
+    const token = extractTokenFromHeader(headers.authorization);
+    const decoded = verifyToken(token) as { id: string };
+
+    const user = await db.user.findUnique({
+      where: { id: decoded.id },
+      select: { id: true, username: true, email: true },
+    });
+
+    if (!user) {
+      return NextResponse.json({ success: false, message: 'Invalid token' }, { status: 401 });
+    }
+
+    return NextResponse.json({ success: true, message: 'Token is valid', data: user }, { status: 200 });
+  } catch (error) {
+    return NextResponse.json({ success: false, message: 'Invalid token', error: error instanceof Error ? error.message : 'Unknown error' }, { status: 401 });
+  }
+};
+
+export const changePassword = async (body: any, headers: { authorization?: string }) => {
+  try {
+    const token = extractTokenFromHeader(headers.authorization);
+    const decoded = verifyToken(token) as { id: string };
+    const { currentPassword, newPassword } = body;
+
+    if (!currentPassword || !newPassword) {
+      return NextResponse.json({ success: false, message: 'Missing required fields' }, { status: 400 });
+    }
+
+    const user = await db.user.findUnique({ where: { id: decoded.id } });
+
+    if (!user) {
+      return NextResponse.json({ success: false, message: 'Invalid token' }, { status: 401 });
+    }
+
+    const isValidPassword = await comparePasswords(currentPassword, user.password);
+    if (!isValidPassword) {
+      return NextResponse.json({ success: false, message: 'Current password is incorrect' }, { status: 401 });
+    }
+
+    const hashedPassword = await hashPassword(newPassword);
+    await db.user.update({ where: { id: decoded.id }, data: { password: hashedPassword } });
+
+    return NextResponse.json({ success: true, message: 'Password updated successfully' }, { status: 200 });
+  } catch (error) {
+    console.error('Change password error:', error);
+    return NextResponse.json({ success: false, message: 'Internal server error', error: error instanceof Error ? error.message : 'Unknown error' }, { status: 500 });
+  }
+};
