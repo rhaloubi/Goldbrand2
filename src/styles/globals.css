@@ -160,3 +160,23 @@ html.lenis body {
     @apply bg-background text-foreground;
   }
 }
+/* Optimize toast animations for immediate display */
+.toast-immediate {
+  animation-duration: 0.2s !important;
+  animation-delay: 0s !important;
+}
+
+/* Ensure toasts have highest z-index */
+[data-sonner-toaster] {
+  z-index: 9999 !important;
+}
+
+[data-sonner-toast] {
+  animation-duration: 0.2s !important;
+  animation-delay: 0s !important;
+}
+
+/* Prevent layout shifts that could delay toast rendering */
+[data-sonner-toaster] * {
+  will-change: transform;
+}
