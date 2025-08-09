@@ -10,7 +10,6 @@ import { Button } from "~/components/ui/button"
 import { Badge } from "~/components/ui/badge"
 import { Card, CardContent } from "~/components/ui/card"
 import { Skeleton } from "~/components/ui/skeleton"
-import { Separator } from "~/components/ui/separator"
 import { Heart, ShoppingCart, AlertCircle, RefreshCw } from "lucide-react"
 
 interface Product {
@@ -35,31 +34,26 @@ const ProductPageSkeleton = () => (
             <Skeleton key={idx} className="w-16 h-16 bg-gray-700" />
           ))}
         </div>
-
         <div className="flex flex-col md:flex-row flex-grow space-x-0 md:space-x-8">
           {/* Main Image Skeleton */}
           <div className="flex-1 flex justify-center items-center relative w-full md:w-auto mb-4 md:mb-0">
             <Skeleton className="w-full h-[50vh] md:h-[580px] bg-gray-700" />
           </div>
-
           {/* Product Details Skeleton */}
           <div className="flex-1 pl-0 md:pl-8 space-y-4">
             <Skeleton className="h-12 w-3/4 bg-gray-700" />
             <Skeleton className="h-8 w-1/3 bg-gray-700" />
-
             {/* Size Selection Skeleton */}
             <div className="flex flex-wrap space-x-2 space-y-2">
               {Array.from({ length: 8 }).map((_, idx) => (
                 <Skeleton key={idx} className="w-12 h-10 bg-gray-700" />
               ))}
             </div>
-
             {/* Buttons Skeleton */}
             <div className="flex space-x-4">
               <Skeleton className="h-12 flex-1 bg-gray-700" />
               <Skeleton className="h-12 w-16 bg-gray-700" />
             </div>
-
             {/* Accordions Skeleton */}
             <div className="space-y-4 mt-8">
               {Array.from({ length: 3 }).map((_, idx) => (
@@ -94,7 +88,7 @@ const ErrorState = ({ onRetry }: { onRetry: () => void }) => (
 )
 
 const Accordion = ({ title, children }: { title: string; children: React.ReactNode }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <div className="border-t py-4 cursor-pointer">
@@ -107,14 +101,13 @@ const Accordion = ({ title, children }: { title: string; children: React.ReactNo
       </h3>
       {isOpen && <p className="mt-2 text-gray-200">{children}</p>}
     </div>
-  );
-};
+  )
+}
 
 export default function ProductPage() {
   const params = useParams()
   const router = useRouter()
   const id = params?.id as string
-
   const [product, setProduct] = useState<Product | null>(null)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -123,7 +116,6 @@ export default function ProductPage() {
   const [error, setError] = useState<string | null>(null)
   const [imageLoading, setImageLoading] = useState(true)
   const [currentImageLoaded, setCurrentImageLoaded] = useState(false)
-
   const timerLineRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
@@ -148,7 +140,7 @@ export default function ProductPage() {
     } catch (error) {
       console.error("Error fetching product:", error)
       setError("Failed to load product details")
-      toast.error("Error", { description: "Failed to load product details" })
+      toast.error("Failed to load product details")
     } finally {
       setLoading(false)
     }
@@ -225,31 +217,25 @@ export default function ProductPage() {
   // Handle adding product to cart
   const handleAddToCart = () => {
     if (!product) {
-      toast.error("Error", { description: "Product not found" })
+      toast.error("Product not found")
       return
     }
 
     if (!selectedSize) {
-      toast("Size Required", {
-        description: "Please select a size before adding to cart",
-      })
+      toast.error("Please select a size before adding to cart")
       return
     }
 
     const cartItems = JSON.parse(sessionStorage.getItem("cartItems") || "[]")
-    
+
     // Check if the same product with the same size already exists in cart
-    const existingItemIndex = cartItems.findIndex(
-      (item) => item.id === product.id && item.size === selectedSize
-    )
-  
+    const existingItemIndex = cartItems.findIndex((item: any) => item.id === product.id && item.size === selectedSize)
+
     if (existingItemIndex !== -1) {
-      toast("Item Already in Cart", {
-        description: `${product.name} (${selectedSize}) is already in your cart`,
-      })
+      toast.error(`${product.name} (${selectedSize}) is already in your cart`)
       return
     }
-  
+
     const newCartItem = {
       id: product.id,
       name: product.name,
@@ -258,31 +244,67 @@ export default function ProductPage() {
       image: product.images[selectedImageIndex]?.image_url,
       quantity: 1,
     }
-  
+
     const updatedCartItems = [...cartItems, newCartItem]
     sessionStorage.setItem("cartItems", JSON.stringify(updatedCartItems))
     sessionStorage.setItem("cartTimestamp", Date.now().toString())
-  
-    toast.success("Added to Cart", {
-      description: `${product.name} (${selectedSize}) has been added to your cart`,
-    })
-  
+
+    toast.success(`${product.name} (${selectedSize}) has been added to your cart`)
+
     // Trigger a custom event to update cart count
     window.dispatchEvent(new Event("cartUpdated"))
   }
 
   // Handle adding product to wishlist
   const handleAddToWishlist = async () => {
+    if (!product) {
+      toast.error("Product not found")
+      return
+    }
+
     if (!isLoggedIn) {
+      toast.error("Please login to add items to wishlist")
       router.push("/login")
       return
     }
 
-    if (!product) return
+    try {
+      const userEmail = sessionStorage.getItem("userEmail")
+      if (!userEmail) {
+        toast.error("User session error")
+        return
+      }
 
-    toast.success("Added to Wishlist", {
-      description: `${product.name} has been added to your wishlist`,
-    })
+      const wishlistItems = JSON.parse(sessionStorage.getItem("wishlistItems") || "[]")
+      
+      // Check if product already exists in wishlist
+      const existingItem = wishlistItems.find((item: any) => item.id === product.id)
+      
+      if (existingItem) {
+        toast.error(`${product.name} is already in your wishlist`)
+        return
+      }
+
+      const newWishlistItem = {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.images[0]?.image_url,
+        addedAt: new Date().toISOString()
+      }
+
+      const updatedWishlist = [...wishlistItems, newWishlistItem]
+      sessionStorage.setItem("wishlistItems", JSON.stringify(updatedWishlist))
+
+      toast.success(`${product.name} has been added to your wishlist`)
+      
+      // Dispatch event to update wishlist count if needed
+      window.dispatchEvent(new Event("wishlistUpdated"))
+
+    } catch (error) {
+      console.error("Error adding to wishlist:", error)
+      toast.error("Failed to add item to wishlist")
+    }
   }
 
   if (loading) return <ProductPageSkeleton />
@@ -305,8 +327,10 @@ export default function ProductPage() {
                   padding: "2px",
                 }}
               >
-                 <Image
-                  src={img.image_url || "/placeholder.svg"} width={100} height={100}
+                <Image
+                  src={img.image_url || "/placeholder.svg"}
+                  width={100}
+                  height={100}
                   alt={`Thumbnail ${idx + 1}`}
                   className={`w-full cursor-pointer border-2 ${
                     selectedImageIndex === idx ? "border-gray-800" : "border-gray-300"

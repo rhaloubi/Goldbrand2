@@ -32,7 +32,6 @@ export default function LoginForm() {
     setError("")
     setLoading(true)
 
-
     try {
       const response = await fetch("/api/user/login", {
         method: "POST",
@@ -51,21 +50,38 @@ export default function LoginForm() {
         const { token, username, email } = data.data
 
         // Store token in cookie with 23-hour expiry
-        Cookies.set("authToken", token, {
-          expires: 23 / 24, // 23 hours in days
-          path: "/",
-          sameSite: "strict",
-          secure: process.env.NODE_ENV === "production",
+        Cookies.set('authToken', token, {
+          expires: 23/24, // 23 hours in days
+          path: '/',
+          sameSite: 'strict',
+          secure: process.env.NODE_ENV === 'production'
+        })
+
+        /* Store user info in cookies
+        Cookies.set('userEmail', email, {
+          expires: 23/24,
+          path: '/',
+          sameSite: 'strict',
+          secure: process.env.NODE_ENV === 'production'
+        })
+        
+        Cookies.set('username', username, {
+          expires: 23/24,
+          path: '/',
+          sameSite: 'strict',
+          secure: process.env.NODE_ENV === 'production'
         })
 
         // Show success toast
         toast.success("Login successful!", {
           description: `Welcome back, ${username}!`,
-        })
+        })*/
 
-        // Redirect after a short delay to show the toast
-          router.push("/")
+        // Dispatch auth status change event
+        window.dispatchEvent(new Event("authStatusChanged"))
 
+        // Redirect after a short delay
+        router.push("/")
       } else {
         const errorMessage = data.message ?? "Login failed"
         setError(errorMessage)
