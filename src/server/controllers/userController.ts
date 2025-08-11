@@ -1,5 +1,5 @@
 import { db } from '../db';
-import { comparePasswords, generateToken, hashPassword } from '../utils/auth';
+import { comparePasswords, generateToken, hashPassword,verifyToken ,extractTokenFromHeader} from '../utils/auth';
 import { NextResponse } from 'next/server';
 
 export const register = async (body: unknown) => {

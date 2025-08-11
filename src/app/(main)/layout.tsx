@@ -1,3 +1,4 @@
+// app/(main)/layout.tsx
 import type React from "react"
 import Template from "../../components/transition"
 import { ReactLenis } from "../../lib/lenis"
@@ -9,23 +10,24 @@ import Footer from "../../components/layout/main/footer"
 import Header from "../../components/layout/main/header/header"
 import { Toaster } from "sonner"
 import { verifyAuth } from "~/lib/auth-middleware"
+import AuthHandler from "~/components/auth/AuthHandler"
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
- // const user: unknown = await verifyAuth()
+  const authResult = await verifyAuth()
 
   return (
-   
+    <>
+      {/* Client-side auth handler for sessionStorage and toast management */}
+      <AuthHandler authResult={authResult} />
       
-      <ReactLenis root>
-        <Template>
-   
-   <Toaster
-        position="top-right"
+      {/* Move Toaster outside of complex layout structure for better performance */}
+      <Toaster
+        position="bottom-right"
         theme="dark"
         closeButton
         expand={true}
         visibleToasts={5}
-        duration={4000}
+        duration={10000}
         toastOptions={{
           style: {
             background: "#000000",
@@ -37,11 +39,14 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         }}
         offset={20}
       />
+      
+      <ReactLenis root>
+        <Template>
           <div className="scrollbar" data-scrollbar="" data-scrollbar-drag="false">
             <div className="thumb" data-scrollbar-thumb="" data-scrollbar-thumb-height="variable" />
           </div>
           <main className="main" id="main" data-barba="container" data-barba-namespace="home">
-            <Header />
+            <Header user={authResult?.user} />
             <div className="main-wrap" id="main-wrap" data-scroll-container="">
               {children}
               <Footer />
@@ -49,5 +54,6 @@ export default async function MainLayout({ children }: { children: React.ReactNo
           </main>
         </Template>
       </ReactLenis>
+    </>
   )
 }
