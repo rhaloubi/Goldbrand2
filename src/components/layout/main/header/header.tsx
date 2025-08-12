@@ -7,6 +7,7 @@ import UserDropdown from "./UserDropdown"
 import Sidebar from "../sidebar"
 import Navbar from "../navbar"
 import gsap from "gsap"
+import WishlistButton from './WishlistButton'
 
 const Header = () => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false)
@@ -173,6 +174,7 @@ const Header = () => {
                 </li>
 
                 <li className="link large flex space-x-4">
+                  <WishlistButton />
                   <UserDropdown />
                   <button onClick={toggleSidebar} className="link-click cart-button">
                     <div className="link-content">

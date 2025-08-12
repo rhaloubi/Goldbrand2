@@ -2,16 +2,6 @@ import { db } from '../db';
 import { NextResponse } from 'next/server';
 import { verifyToken, extractTokenFromHeader } from '../utils/auth';
 
-// Get user from token
-const getUserFromToken = async (headers: { authorization?: string }) => {
-  try {
-    const token = extractTokenFromHeader(headers.authorization);
-    const decoded = verifyToken(token) as { id: string };
-    return decoded.id;
-  } catch {
-    return null;
-  }
-};
 
 // Create wishlist item
 export const addToWishlist = async (productId: string, authHeader: string) => {
@@ -141,6 +131,29 @@ export const getWishlist = async (authHeader: string) => {
     return NextResponse.json({ success: true, data: wishlist }, { status: 200 });
   } catch (error) {
     console.error('Get wishlist error:', error);
+    return NextResponse.json(
+      { success: false, message: 'Internal server error', error: error instanceof Error ? error.message : 'Unknown error' },
+      { status: 500 }
+    );
+  }
+};
+
+// Get wishlist count
+export const getWishlistCount = async (authHeader: string) => {
+  try {
+    const token = extractTokenFromHeader(authHeader);
+    const decoded = verifyToken(token) as { id: string };
+    if (!decoded.id) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    }
+
+    const count = await db.wishlist.count({
+      where: { user_id: decoded.id }
+    });
+
+    return NextResponse.json({ success: true, data: { count } }, { status: 200 });
+  } catch (error) {
+    console.error('Get wishlist count error:', error);
     return NextResponse.json(
       { success: false, message: 'Internal server error', error: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
