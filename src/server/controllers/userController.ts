@@ -79,9 +79,9 @@ export const verifyUser = async (headers: { authorization?: string }) => {
   }
 };
 
-export const changePassword = async (body: any, headers: { authorization?: string }) => {
+export const changePassword = async (body: any, authHeader: string) => {
   try {
-    const token = extractTokenFromHeader(headers.authorization);
+    const token = extractTokenFromHeader(authHeader);
     const decoded = verifyToken(token) as { id: string };
     const { currentPassword, newPassword } = body;
 

@@ -11,6 +11,7 @@ import { Badge } from "~/components/ui/badge"
 import { Card, CardContent } from "~/components/ui/card"
 import { Skeleton } from "~/components/ui/skeleton"
 import { Heart, ShoppingCart, AlertCircle, RefreshCw } from "lucide-react"
+import { getAuthToken } from "~/lib/auth-utils"
 
 interface Product {
   id: number
@@ -110,11 +111,9 @@ export default function ProductPage() {
   const id = params?.id as string
   const [product, setProduct] = useState<Product | null>(null)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [selectedSize, setSelectedSize] = useState("")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [imageLoading, setImageLoading] = useState(true)
   const [currentImageLoaded, setCurrentImageLoaded] = useState(false)
   const timerLineRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
@@ -150,10 +149,7 @@ export default function ProductPage() {
     fetchProduct()
   }, [id])
 
-  useEffect(() => {
-    const userToken = sessionStorage.getItem("authToken")
-    setIsLoggedIn(!!userToken)
-  }, [])
+
 
   // Handle image rotation
   useEffect(() => {
@@ -226,7 +222,7 @@ export default function ProductPage() {
       return
     }
 
-    const cartItems = JSON.parse(sessionStorage.getItem("cartItems") || "[]")
+    const cartItems = JSON.parse(sessionStorage.getItem("cartItems") ?? "[]")
 
     // Check if the same product with the same size already exists in cart
     const existingItemIndex = cartItems.findIndex((item: any) => item.id === product.id && item.size === selectedSize)
@@ -262,44 +258,37 @@ export default function ProductPage() {
       return
     }
 
-    if (!isLoggedIn) {
-      toast.error("Please login to add items to wishlist")
-      router.push("/login")
-      return
-    }
-
     try {
-      const userEmail = sessionStorage.getItem("userEmail")
-      if (!userEmail) {
-        toast.error("User session error")
+      // First verify if user is authenticated
+      const verifyResponse = await fetch('/api/user/verify', {
+        headers: {
+          'Authorization': `Bearer ${getAuthToken()}`
+        }
+      })
+
+      if (!verifyResponse.ok) {
+        toast.error("Please login to add items to wishlist")
+        router.push("/login")
         return
       }
 
-      const wishlistItems = JSON.parse(sessionStorage.getItem("wishlistItems") || "[]")
-      
-      // Check if product already exists in wishlist
-      const existingItem = wishlistItems.find((item: any) => item.id === product.id)
-      
-      if (existingItem) {
-        toast.error(`${product.name} is already in your wishlist`)
-        return
+      // If user is authenticated, proceed to add to wishlist
+      const response = await fetch(`/api/wishlist/${product.id}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${getAuthToken()}`
+        }
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        toast.success(`${product.name} has been added to your wishlist`)
+        // Dispatch event to update wishlist count
+        window.dispatchEvent(new Event("wishlistUpdated"))
+      } else {
+        toast.error(data.message || "Failed to add item to wishlist")
       }
-
-      const newWishlistItem = {
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.images[0]?.image_url,
-        addedAt: new Date().toISOString()
-      }
-
-      const updatedWishlist = [...wishlistItems, newWishlistItem]
-      sessionStorage.setItem("wishlistItems", JSON.stringify(updatedWishlist))
-
-      toast.success(`${product.name} has been added to your wishlist`)
-      
-      // Dispatch event to update wishlist count if needed
-      window.dispatchEvent(new Event("wishlistUpdated"))
 
     } catch (error) {
       console.error("Error adding to wishlist:", error)

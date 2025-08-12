@@ -14,10 +14,11 @@ const getUserFromToken = async (headers: { authorization?: string }) => {
 };
 
 // Create wishlist item
-export const addToWishlist = async (productId: string, headers: { authorization?: string }) => {
+export const addToWishlist = async (productId: string, authHeader: string) => {
   try {
-    const userId = await getUserFromToken(headers);
-    if (!userId) {
+     const token = extractTokenFromHeader(authHeader);
+    const decoded = verifyToken(token) as { id: string };
+    if (!decoded.id) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -33,7 +34,7 @@ export const addToWishlist = async (productId: string, headers: { authorization?
     // Check if item already exists in wishlist
     const existingItem = await db.wishlist.findFirst({
       where: {
-        user_id: userId,
+        user_id: decoded.id,
         product_id: productId
       }
     });
@@ -48,7 +49,7 @@ export const addToWishlist = async (productId: string, headers: { authorization?
     // Create wishlist item
     const wishlistItem = await db.wishlist.create({
       data: {
-        user_id: userId,
+        user_id: decoded.id,
         product_id: productId
       },
       include: {
@@ -75,10 +76,11 @@ export const addToWishlist = async (productId: string, headers: { authorization?
 };
 
 // Remove from wishlist
-export const removeFromWishlist = async (wishlistId: string, headers: { authorization?: string }) => {
+export const removeFromWishlist = async (wishlistId: string, authHeader: string) => {
   try {
-    const userId = await getUserFromToken(headers);
-    if (!userId) {
+    const token = extractTokenFromHeader(authHeader);
+    const decoded = verifyToken(token) as { id: string };
+    if (!decoded.id) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -86,7 +88,7 @@ export const removeFromWishlist = async (wishlistId: string, headers: { authoriz
     const wishlistItem = await db.wishlist.findFirst({
       where: {
         id: wishlistId,
-        user_id: userId
+        user_id: decoded.id 
       }
     });
 
@@ -116,15 +118,16 @@ export const removeFromWishlist = async (wishlistId: string, headers: { authoriz
 };
 
 // Get user's wishlist
-export const getWishlist = async (headers: { authorization?: string }) => {
+export const getWishlist = async (authHeader: string) => {
   try {
-    const userId = await getUserFromToken(headers);
-    if (!userId) {
+    const token = extractTokenFromHeader(authHeader);
+    const decoded = verifyToken(token) as { id: string };
+    if (!decoded.id) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
     const wishlist = await db.wishlist.findMany({
-      where: { user_id: userId },
+      where: { user_id: decoded.id },
       include: {
         product: {
           include: {
