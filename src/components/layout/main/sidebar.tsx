@@ -1,9 +1,10 @@
 "use client"
-import { useState, useEffect, forwardRef } from "react"
+import { useState, useEffect, forwardRef, useRef } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import axios from "axios"
 import Image from 'next/image'
+import { gsap } from "gsap"
 
 interface CartItem {
   id: string
@@ -28,34 +29,69 @@ interface SidebarProps {
   isVisible: boolean
   onClose: () => void
 }
+const ProductImageTransition = ({ images, isHovered }: { images: { image_url: string }[], isHovered: boolean }) => {
+  const imageRef = useRef(null);
+
+  useEffect(() => {
+    const imageElement = imageRef.current;
+    gsap.fromTo(imageElement, { opacity: 0 }, { opacity: 1, duration: 1 });
+  }, [isHovered]);
+
+  return (
+    <div className="w-full h-80 md:h-80 relative bg-white flex justify-center items-center border-2 border-white overflow-hidden">
+      <Image
+        ref={imageRef}
+        src={isHovered && images[1]?.image_url ? images[1].image_url : (images[0]?.image_url ?? "/placeholder.svg")}
+        alt="Product Image"
+        width={400}
+        height={320}
+        className="w-full h-full object-contain transition-opacity duration-500"
+        priority={false}
+      />
+    </div>
+  );
+};
+
 const ProductCard = ({ product, onClick }: { product: Product; onClick: () => void }) => {
   const [isHovered, setIsHovered] = useState(false)
-  const [imageLoaded, setImageLoaded] = useState(false)
+  const allSizes = ["S", "M", "L", "XL", "2XL", "3XL", "4XL"]
+  const availableSizes = product.sizes.map(s => s.size)
+
+  const handleMouseEnter = () => setIsHovered(true)
+  const handleMouseLeave = () => setIsHovered(false)
 
   return (
     <div 
-      className="cursor-pointer p-4 border-b  border-white transition-colors relative" 
-      onClick={onClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className="w-full h-32 relative bg-white flex justify-center items-center border border-white overflow-hidden">
-        {!imageLoaded && <div className="absolute inset-0 bg-gray-700" />}
-        <Image
-          src={product?.images[0]?.image_url ?? "/placeholder.svg"}
-          alt={product.name}
-          width={200}
-          height={128}
-          className={`object-cover transition-all duration-500 ease-in-out ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
-          onLoad={() => setImageLoaded(true)}
-          loading="lazy"
-        />
+      onMouseEnter={handleMouseEnter} 
+      onMouseLeave={handleMouseLeave} 
+      onClick={onClick} 
+      className="relative pt-5 px-5 border-b cursor-pointer"
+    > 
+      <ProductImageTransition 
+        images={product.images}
+        isHovered={isHovered} 
+      />
+      <div className={`block my-4 ${isHovered ? 'hidden' : 'block'}`}>
+        <h2 className="font-bold mb-2 text-white text-lg md:text-[25px]">
+          {product.name}
+        </h2>
+        <h2 className="text-lg font-semibold text-white md:text-[20px]">{`DH ${product.price}`}</h2>
       </div>
-      <div className={`mt-2 transition-all duration-300 ease-in-out ${isHovered ? 'opacity-0' : 'opacity-100'}`}>
-        <h4 className="text-white text-lg font-medium line-clamp-1">{product.name}</h4>
-        <p className="text-gray-400 text-base">DH {product.price}</p>
+      <div className={`text-sm text-white pt-4 pb-[80px] ${isHovered ? 'block' : 'hidden'}`}>
+        <h2 className="text-white text-md md:text-[30px]">
+          {allSizes.map(size => (
+            <span
+              key={size}
+              className="mr-2"
+              style={{
+                color: availableSizes.includes(size) ? 'white' : '#B43F3F',
+              }}
+            >
+              {size}
+            </span>
+          ))}
+        </h2>
       </div>
-      
     </div>
   )
 }
@@ -137,6 +173,21 @@ useEffect(() => {
       sessionStorage.setItem("cartTimestamp", Date.now().toString())
     }
   }, [cartItems])
+  
+  useEffect(() => {
+  if (isVisible) {
+    document.body.style.overflow = 'hidden'
+    document.body.style.paddingRight = '15px' // Prevent layout shift
+  } else {
+    document.body.style.overflow = ''
+    document.body.style.paddingRight = ''
+  }
+
+  return () => {
+    document.body.style.overflow = ''
+    document.body.style.paddingRight = ''
+  }
+}, [isVisible])
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -199,7 +250,7 @@ useEffect(() => {
   return (
     <div
       ref={ref}
-      className="fixed bg-black border-l h-full right-0 border-white flex flex-col md:flex-row w-full md:w-2/3 md:transform-none md:translate-x-0"
+      className="fixed bg-black border-l h-full right-0 border-white flex flex-col md:flex-row w-full md:w-2/3 md:transform-none md:translate-x-0 overflow-hidden"
       style={{ transform: "translateX(100%)", zIndex: "9000" }}
     >
       {/* Left section - ANYTHING ELSE? */}
@@ -209,7 +260,7 @@ useEffect(() => {
             ANYTHING ELSE?
           </h3>
         </div>
-        <div className="flex flex-col space-y-4">
+        <div className="flex flex-col space-y-4 overflow-y-auto">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} onClick={() => handleProductClick(product.id)} />
           ))}
@@ -217,7 +268,7 @@ useEffect(() => {
       </div>
 
       {/* Right section - YOUR BAG */}
-      <div className="w-full md:w-2/3 flex flex-col p-4 md:p-4 min-h-screen bg-black md:order-2 relative">
+      <div className="w-full md:w-2/3 flex flex-col p-4 md:p-4 min-h-screen bg-black md:order-2 relative overflow-y-auto">
         <div className="flex justify-between items-center p-4 md:p-1 border-b border-white">
           <h3 className="text-xl text-white font-bold mb-4" style={{ fontSize: "36px" }}>
             CART :
@@ -319,6 +370,7 @@ useEffect(() => {
     </div>
   )
 })
+
 
 Sidebar.displayName = "Sidebar"
 

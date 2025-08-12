@@ -173,7 +173,7 @@ const Header = () => {
                   </button>
                 </li>
 
-                <li className="link large flex space-x-4">
+                <li className="link large flex gap-4"> {/* More modern approach */}
                   <WishlistButton />
                   <UserDropdown />
                   <button onClick={toggleSidebar} className="link-click cart-button">
