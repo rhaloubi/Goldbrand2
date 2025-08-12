@@ -2,11 +2,14 @@
 
 import { animatePageIn } from "../lib/animation";
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export default function Template({ children }) {
+  const pathname = usePathname();
+
   useEffect(() => {
     animatePageIn();
-  }, []);
+  }, [pathname]); // Re-run animation when pathname changes
 
   return (
     <div>

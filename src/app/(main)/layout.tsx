@@ -22,12 +22,12 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       
       {/* Move Toaster outside of complex layout structure for better performance */}
       <Toaster
-        position="bottom-right"
+        position="top-right"
         theme="dark"
         closeButton
         expand={true}
-        visibleToasts={5}
-        duration={10000}
+        visibleToasts={3}
+        duration={4000}
         toastOptions={{
           style: {
             background: "#000000",
@@ -46,7 +46,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
             <div className="thumb" data-scrollbar-thumb="" data-scrollbar-thumb-height="variable" />
           </div>
           <main className="main" id="main" data-barba="container" data-barba-namespace="home">
-            <Header user={authResult?.user} />
+            <Header />
             <div className="main-wrap" id="main-wrap" data-scroll-container="">
               {children}
               <Footer />

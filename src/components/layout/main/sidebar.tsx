@@ -3,13 +3,14 @@ import { useState, useEffect, forwardRef } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import axios from "axios"
+import Image from 'next/image'
 
 interface CartItem {
   id: string
   name: string
   price: string
-  image: string
-  size: string
+  images: { image_url: string }[]
+  sizes: { size: string; size_type: "ALPHA" | "NUMERIC" }[]
   quantity: number
 }
 
@@ -18,6 +19,8 @@ interface Product {
   name: string
   price: string
   image: string
+  images: { image_url: string }[]
+  sizes: { size: string; size_type: "ALPHA" | "NUMERIC" }[]
   gender: string
 }
 
@@ -25,17 +28,37 @@ interface SidebarProps {
   isVisible: boolean
   onClose: () => void
 }
-const ProductCard = ({ product, onClick }: { product: Product; onClick: () => void }) => (
-  <div className="cursor-pointer p-4 hover:bg-gray-800 transition-colors" onClick={onClick}>
-    <img
-      src={product.image || "/placeholder.svg"}
-      alt={product.name}
-      className="w-full h-32 object-cover mb-2 rounded"
-    />
-    <h4 className="text-white text-sm font-medium">{product.name}</h4>
-    <p className="text-gray-400 text-sm">DH {product.price}</p>
-  </div>
-)
+const ProductCard = ({ product, onClick }: { product: Product; onClick: () => void }) => {
+  const [isHovered, setIsHovered] = useState(false)
+  const [imageLoaded, setImageLoaded] = useState(false)
+
+  return (
+    <div 
+      className="cursor-pointer p-4 border-b  border-white transition-colors relative" 
+      onClick={onClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div className="w-full h-32 relative bg-white flex justify-center items-center border border-white overflow-hidden">
+        {!imageLoaded && <div className="absolute inset-0 bg-gray-700" />}
+        <Image
+          src={product?.images[0]?.image_url ?? "/placeholder.svg"}
+          alt={product.name}
+          width={200}
+          height={128}
+          className={`object-cover transition-all duration-500 ease-in-out ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+          onLoad={() => setImageLoaded(true)}
+          loading="lazy"
+        />
+      </div>
+      <div className={`mt-2 transition-all duration-300 ease-in-out ${isHovered ? 'opacity-0' : 'opacity-100'}`}>
+        <h4 className="text-white text-lg font-medium line-clamp-1">{product.name}</h4>
+        <p className="text-gray-400 text-base">DH {product.price}</p>
+      </div>
+      
+    </div>
+  )
+}
 
 const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }, ref) => {
   const [products, setProducts] = useState<Product[]>([])
@@ -119,9 +142,14 @@ useEffect(() => {
     const fetchProducts = async () => {
       try {
         const response = await axios.get("/api/products")
-       // const menProducts = response.data.filter((product: Product) => product.gender === "men")
-        //const firstFiveMenProducts = menProducts.slice(0, 5)
-        //setProducts(firstFiveMenProducts)
+        if (response.data && Array.isArray(response.data.data)) {
+          // Get all products and shuffle them
+          const allProducts = response.data.data
+          const shuffled = allProducts.sort(() => 0.5 - Math.random())
+          // Take first 3 products
+          const randomProducts = shuffled.slice(0, 3)
+          setProducts(randomProducts)
+        }
       } catch (error) {
         console.error("Error fetching products:", error)
       }
@@ -207,9 +235,12 @@ useEffect(() => {
                 key={`${item.id}-${item.size}`}
                 className="flex items-center border-b border-white pr-6 pl-4 md:px-8 py-3 justify-between"
               >
-                <img
+                <Image
                   src={item.image || "/placeholder.svg"}
                   alt={item.name}
+                  width={100} height={100}
+                  loading="lazy"  // Lazy load
+                  sizes="(max-width: 768px) 100vw, 35vw"   
                   className="w-[87px] h-[91px] md:w-[91px] md:h-[95px] border border-gray-600 object-cover"
                 />
                 <div className="flex-1 ml-4">
@@ -269,7 +300,7 @@ useEffect(() => {
 
           <div className="flex flex-row p-2 sm:p-0 justify-between">
             <Link
-              href="/AllProducts"
+              href="/products"
               className="py-2 px-4 bg-gray-800 hover:bg-gray-600 border sm:mx-2 border-gray-600 text-white rounded-md mb-4 sm:mb-2 md:mb-0"
               style={{ borderRadius: "20px" }}
             >
