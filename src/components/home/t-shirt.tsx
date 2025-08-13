@@ -104,8 +104,7 @@ const TshirtsSection: React.FC = () => {
   }, [products])
 
   const handleViewAll = () => {
-    localStorage.setItem("selectedCategory", "T-shirt")
-    router.push("/AllProducts")
+    router.push("/products?category=T-Shirt")
   }
 
   if (error) {
@@ -154,7 +153,7 @@ const TshirtsSection: React.FC = () => {
                 variant="ghost"
                 className="text-white text-2xl font-bold hover:text-yellow-400 hover:bg-transparent"
               >
-                View All
+                <span> View All </span>
               </Button>
             </div>
           )}

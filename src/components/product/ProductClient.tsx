@@ -143,12 +143,13 @@ export default function ProductClient({ initialProducts }: ProductClientProps) {
   // Handle gender parameter
   useEffect(() => {
     const genderParam = searchParams.get("gender")
-    if (genderParam) {
-      setSelectedFilters((prev) => ({
-        ...prev,
-        genders: [genderParam],
-      }))
-    }
+    const categoryParam = searchParams.get("category")
+
+    setSelectedFilters((prev) => ({
+      ...prev,
+      genders: genderParam ? [genderParam] : prev.genders,
+      types: categoryParam ? [categoryParam] : prev.types
+    }))
   }, [searchParams])
 
   const filteredProducts = filterProducts(products)

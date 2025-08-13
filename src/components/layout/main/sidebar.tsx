@@ -38,7 +38,7 @@ const ProductImageTransition = ({ images, isHovered }: { images: { image_url: st
   }, [isHovered]);
 
   return (
-    <div className="w-full h-80 md:h-80 relative bg-white flex justify-center items-center border-2 border-white overflow-hidden">
+    <div className="w-full h-80 md:h-80 relative bg-black flex justify-center items-center border-2 border-white overflow-hidden">
       <Image
         ref={imageRef}
         src={isHovered && images[1]?.image_url ? images[1].image_url : (images[0]?.image_url ?? "/placeholder.svg")}
@@ -210,7 +210,7 @@ useEffect(() => {
   }, [])
 
   const handleProductClick = (id: string) => {
-    router.push(`/product/${id}`)
+    router.push(`/products/${id}`)
   }
 
   const handleRemove = (id: string, size: string) => {

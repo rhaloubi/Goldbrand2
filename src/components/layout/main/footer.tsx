@@ -22,7 +22,7 @@ const Footer = () => {
             </div>
             <div className="col-row col-row-btn">
               <div className="btn">
-                <a href="mailto:redahaloubi8@gmail.com" className="btn-click">
+                <Link href="mailto:redahaloubi8@gmail.com"  className="btn-click">
                   <div className="btn-icon">
                     <div className="icon-sprite">
                       <svg width={144} height={24} viewBox="0 0 144 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -42,7 +42,7 @@ const Footer = () => {
                       <span className="duplicate">Contact us</span>
                     </div>
                   </div>
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -50,7 +50,7 @@ const Footer = () => {
         <div className="row row-links">
           <ul className="col col-sitemap">
             <li className="link large" data-link-status="not-active">
-              <Link href="/AllProducts" className="link-click">
+              <Link href="/products" className="link-click">
                 <div className="link-content">
                   <div className="link-text">
                     <span>Product</span>
@@ -60,7 +60,7 @@ const Footer = () => {
               </Link>
             </li>
             <li className="link large" data-link-status="not-active">
-              <Link href="" className="link-click">
+              <Link href="/products?gender=men" className="link-click">
                 <div className="link-content">
                   <div className="link-text">
                     <span>Men</span>
@@ -70,7 +70,7 @@ const Footer = () => {
               </Link>
             </li>
             <li className="link large" data-link-status="not-active">
-              <Link href="" className="link-click">
+              <Link href="/products?gender=kids" className="link-click">
                 <div className="link-content">
                   <div className="link-text">
                     <span>Kids</span>
@@ -80,11 +80,11 @@ const Footer = () => {
               </Link>
             </li>
             <li className="link large" data-link-status="not-active">
-              <Link href="/AllProducts" className="link-click">
+              <Link href="/" className="link-click">
                 <div className="link-content">
                   <div className="link-text">
-                    <span>New Arrivals</span>
-                    <span className="duplicate">New Arrivals</span>
+                    <span>Home</span>
+                    <span className="duplicate">Home</span>
                   </div>
                 </div>
               </Link>
@@ -103,7 +103,7 @@ const Footer = () => {
               </a>
             </li>
             <li className="social-link">
-              <a href="https://www.linkedin.com/in/reda-haloubi-b41774209/" target="_blank" className="social-link-click">
+              <a href="https://www.linkedin.com/in/reda-haloubi/" target="_blank" className="social-link-click">
                 {/* LinkedIn SVG */}
               </a>
             </li>
@@ -117,8 +117,7 @@ const Footer = () => {
               </div>
               <div className="text">
                 <div className="top">
-                  <h4 className="xxs">2024 © All rights reserved</h4>
-                </div>
+              <h4 className="xxs">{new Date().getFullYear()} © All rights reserved</h4>                </div>
                 <div className="bottom">
                   <p>골드 브랜드 in Tangier offers luxury clothing from top global brands with elegance.</p>
                 </div>
@@ -147,7 +146,7 @@ const Footer = () => {
               <span className="eyebrow inactive">Credits</span>
             </div>
             <div className="col-row col-row-links">
-              <li className="link" target="_blank">
+              <li className="link">
                 <a href="https://github.com/rhaloubi" target="_blank" className="link-click">
                   <div className="link-content">
                     <div className="link-text">
@@ -157,7 +156,7 @@ const Footer = () => {
                   </div>
                 </a>
               </li>
-              <li className="link" target="_blank">
+              <li className="link">
                 <a href="https://github.com/rhaloubi" target="_blank" className="link-click">
                   <div className="link-content">
                     <div className="link-text">

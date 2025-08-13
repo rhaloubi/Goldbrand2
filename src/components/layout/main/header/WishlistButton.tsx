@@ -14,10 +14,7 @@ const WishlistButton = () => {
     try {
       const token = getAuthToken()
       if (!token) {
-        toast.error("Authentication required", {
-          description: "Please login to access your wishlist"
-        })
-        router.push('/login')
+
         return
       }
 

@@ -226,7 +226,7 @@ const UserDropdown = () => {
         ) : (
           <>
             <DropdownMenuItem asChild>
-              <Link href="/signup" className="flex items-center">
+              <Link href="/register" className="flex items-center">
                 <UserPlus className="mr-2 h-4 w-4" />
                 Join Us
               </Link>

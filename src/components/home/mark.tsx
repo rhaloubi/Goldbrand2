@@ -52,9 +52,7 @@ const Mark = () => {
 return (
        <>
             <section
-            className="section section-clients-marquee"
-            data-theme-section="dark"
-            data-bg-section="dark"
+            className="section section-clients-marquee mt-5 mb-8 bg-black"
         >
             <div className="container full">
             <div className="marquee-group">

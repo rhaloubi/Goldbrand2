@@ -33,7 +33,9 @@ export default async function AllProductsPage() {
       <div className="row-title text-center text-white pt-10 pb-8">
         <h2 className="text-4xl md:text-[65px] text-white mt-8 md:mt-[50px] font-bold">PRODUCTS PAGE :</h2>
       </div>
+      <Suspense fallback={<div className="text-white text-center py-8">Loading products...</div>}>
         <ProductClient initialProducts={initialProducts} />
+      </Suspense>
     </div>
   );
 }

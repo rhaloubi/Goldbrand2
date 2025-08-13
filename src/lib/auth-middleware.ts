@@ -41,7 +41,6 @@ export async function authMiddleware(request: Request) {
 
   if (isAuthPage) {
     const auth = await verifyAuth()
-    
     if (!auth) {
       return NextResponse.redirect(new URL('/login', request.url))
     }

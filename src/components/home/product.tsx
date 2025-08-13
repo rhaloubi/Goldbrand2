@@ -146,11 +146,11 @@ const ProductSection: React.FC = () => {
           {!loading && (
             <div className="border border-white p-4 md:p-6 min-w-[250px] min-h-[350px] md:min-w-[350px] md:min-h-[456px] flex-shrink-0 flex items-center justify-center snap-start">
               <Button
-                onClick={() => router.push("/AllProducts")}
+                onClick={() => router.push("/products")}
                 variant="ghost"
-                className="text-white text-2xl font-bold hover:text-yellow-400 hover:bg-transparent"
+                className="text-white text-2xl font-bold hover:outline-1 hover:text-yellow-400 hover:bg-transparent"
               >
-                View All
+               <span> View All </span>
               </Button>
             </div>
           )}
