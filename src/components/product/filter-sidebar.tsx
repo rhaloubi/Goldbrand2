@@ -76,7 +76,7 @@ export const FilterSidebar = ({
       </div>
 
       <Accordion title="Brand">
-        <ul className="mt-2 space-y-3 p-3">
+        <ul className="mt-2 gap-3 p-3">
           {filters.brands.map((brand, index) => {
             const productCount = getProductCount("brand", brand)
             return (
@@ -98,7 +98,7 @@ export const FilterSidebar = ({
       </Accordion>
 
       <Accordion title="Type">
-        <ul className="mt-2 space-y-3 p-3">
+        <ul className="mt-2 gap-3 p-3">
           {filters.types.map((type, index) => {
             const productCount = getProductCount("type", type)
             return (
@@ -120,7 +120,7 @@ export const FilterSidebar = ({
       </Accordion>
 
       <Accordion title="Gender">
-        <ul className="mt-2 space-y-3 p-3">
+        <ul className="mt-2 gap-3 p-3">
           {filters.genders.map((gender, index) => {
             const productCount = getProductCount("gender", gender)
             return (
@@ -142,7 +142,7 @@ export const FilterSidebar = ({
       </Accordion>
 
       <Accordion title="Price Range">
-        <div className="mt-2 space-y-2 p-3">
+        <div className="mt-2 gap-2 p-3">
           <Slider
             min={filters.priceRange[0]}
             max={filters.priceRange[1]}

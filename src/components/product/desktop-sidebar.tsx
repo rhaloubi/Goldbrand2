@@ -90,7 +90,7 @@ export const DesktopSidebar = ({
 
 
       <Accordion title="Gender">
-        <ul className="mt-2 space-y-3 p-3">
+        <ul className="mt-2 gap-3 p-3">
           {filters.genders.map((gender, index) => {
             const productCount = getProductCount("gender", gender)
             return (
@@ -112,7 +112,7 @@ export const DesktopSidebar = ({
       </Accordion>
 
       <Accordion title="Price Range">
-        <div className="mt-2 space-y-2 p-3">
+        <div className="mt-2 gap-2 p-3">
           <Slider
             min={filters.priceRange[0]}
             max={filters.priceRange[1]}
