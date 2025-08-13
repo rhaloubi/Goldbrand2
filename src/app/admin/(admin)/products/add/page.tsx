@@ -62,7 +62,7 @@ export default function AddProductPage() {
     const { id, value } = e.target
     setFormData(prev => ({
       ...prev,
-      [id]: value
+      [id]: id === 'category' ? value.toLowerCase().trim() : value
     }))
   }
 
