@@ -18,7 +18,7 @@ interface Product {
   name: string
   price: number
   images: { image_url: string }[]
-  sizes: { size: string }[]
+  sizes: { size: string; size_type: "ALPHA" | "NUMERIC" }[]
   gender: string
   sku: string
   details: string
@@ -119,8 +119,11 @@ export default function ProductPage() {
   const imageRef = useRef<HTMLImageElement>(null)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
-  const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"]
+  const allAlphaSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"]
   const availableSizes = product ? product.sizes.map((s) => s.size) : []
+  const firstSizeType = product?.sizes[0]?.size_type
+
+  const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"]
 
   const fetchProduct = async () => {
     if (!id) return
@@ -373,31 +376,56 @@ export default function ProductPage() {
               <div className="mb-6">
                 <h3 className="text-lg font-semibold mb-3 text-gray-200">Select Size:</h3>
                 <div className="flex flex-wrap gap-2">
-                  {allSizes.map((size) => (
-                    <label key={size} className="cursor-pointer">
-                      <input
-                        type="radio"
-                        name="size"
-                        value={size}
-                        onChange={() => setSelectedSize(size)}
-                        checked={selectedSize === size}
-                        className="hidden"
-                        disabled={!availableSizes.includes(size)}
-                      />
-                      <Badge
-                        variant={selectedSize === size && availableSizes.includes(size) ? "default" : "secondary"}
-                        className={`cursor-pointer py-2 px-4 text-white font-bold border rounded-full transition duration-200 ${
-                          selectedSize === size && availableSizes.includes(size)
-                            ? "bg-yellow-500 border-yellow-500 hover:bg-yellow-400"
-                            : availableSizes.includes(size)
-                              ? "bg-gray-700 border-gray-600 hover:bg-yellow-400"
-                              : "bg-red-500 border-red-500 cursor-not-allowed opacity-50"
-                        }`}
-                      >
-                        {size}
-                      </Badge>
-                    </label>
-                  ))}
+                  {firstSizeType === "ALPHA" ? (
+                    allAlphaSizes.map((size) => (
+                      <label key={size} className="cursor-pointer">
+                        <input
+                          type="radio"
+                          name="size"
+                          value={size}
+                          onChange={() => setSelectedSize(size)}
+                          checked={selectedSize === size}
+                          className="hidden"
+                          disabled={!availableSizes.includes(size)}
+                        />
+                        <Badge
+                          variant={selectedSize === size && availableSizes.includes(size) ? "default" : "secondary"}
+                          className={`cursor-pointer py-2 px-4 text-white font-bold border rounded-full transition duration-200 ${
+                            selectedSize === size && availableSizes.includes(size)
+                              ? "bg-yellow-500 border-yellow-500 hover:bg-yellow-400"
+                              : availableSizes.includes(size)
+                                ? "bg-gray-700 border-gray-600 hover:bg-yellow-400"
+                                : "bg-red-500 border-red-500 cursor-not-allowed opacity-50"
+                          }`}
+                        >
+                          {size}
+                        </Badge>
+                      </label>
+                    ))
+                  ) : (
+                    availableSizes.map((size) => (
+                      <label key={size} className="cursor-pointer">
+                        <input
+                          type="radio"
+                          name="size"
+                          value={size}
+                          onChange={() => setSelectedSize(size)}
+                          checked={selectedSize === size}
+                          className="hidden"
+                        />
+                        <Badge
+                          variant={selectedSize === size ? "default" : "secondary"}
+                          className={`cursor-pointer py-2 px-4 text-white font-bold border rounded-full transition duration-200 ${
+                            selectedSize === size
+                              ? "bg-yellow-500 border-yellow-500 hover:bg-yellow-400"
+                              : "bg-gray-700 border-gray-600 hover:bg-yellow-400"
+                          }`}
+                        >
+                          {size}
+                        </Badge>
+                      </label>
+                    ))
+                  )}
                 </div>
               </div>
 

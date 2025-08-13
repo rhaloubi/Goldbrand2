@@ -39,7 +39,7 @@ const TshirtsSection: React.FC = () => {
       const data = await res.json()
 
       if (data.success) {
-        const filtered = data.data.filter((product: Product) => product.category === "Swimsuit")
+        const filtered = data.data.filter((product: Product) => product.category === "swimsuit")
         setProducts(filtered.slice(0, 8))
       } else {
         setError("Failed to load swinsuit")
@@ -104,7 +104,7 @@ const TshirtsSection: React.FC = () => {
   }, [products])
 
   const handleViewAll = () => {
-    router.push("/products?category=Swimsuit")
+    router.push("/products?category=swimsuit")
   }
 
   if (error) {

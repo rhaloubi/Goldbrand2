@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 const Footer = () => {
   return (
-    <footer className="section  section-footer" data-theme-section="dark" data-bg-section="dark">
+    <footer className="section bg-black section-footer" >
       <div className="container wide">
         <div className="row row-logo grid" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px' }}>
           <div className="col-logo" style={{ flex: '1' }}>
