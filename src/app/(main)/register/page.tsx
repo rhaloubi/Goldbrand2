@@ -1,5 +1,12 @@
 import Image from 'next/image';
+import { type Metadata } from 'next'
 import RegisterForm from '~/components/auth/registerForm';
+
+export const metadata: Metadata = {
+  title: 'Register ',
+  description: 'Register for Gold Brand to access exclusive features and enjoy a personalized shopping experience.',
+}
+
 export default function Register () {
 
     return (

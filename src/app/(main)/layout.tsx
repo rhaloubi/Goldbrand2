@@ -15,33 +15,63 @@ import AuthHandler from "~/components/auth/AuthHandler"
 
 export const metadata: Metadata = {
   title: {
-    default: 'Gold Brand - Luxury Fashion Store in Tanger',
-    template: '%s | Gold Brand',
+    default: 'Gold Brand - Boutique de Mode de Luxe à Tanger',
+    template: '%s | Gold Brand Tanger',
   },
-  description: 'Discover luxury fashion at Gold Brand. Shop premium clothing, accessories, and more with exceptional quality and style.',
-  metadataBase: new URL('https://goldbrand.com'),
+  description:
+    'Découvrez la mode de luxe chez Gold Brand à Tanger. Vêtements, accessoires et marques prestigieuses comme Gucci, Louis Vuitton, MyBrand et plus encore. Qualité exceptionnelle et style raffiné. 📲 +212 609-153518 📍 Rond point Kricket Boubana, الرهراه طنجة. Suivez-nous sur TikTok : https://www.tiktok.com/@goldbrands40?_t=8hkWdjWFIDB&_r=1',
+  keywords: [
+    // English
+    'Gold Brand',
+    'Luxury Fashion Tanger',
+    'Designer Clothes Morocco',
+    'Gucci Tanger',
+    'Louis Vuitton Tanger',
+    'MyBrand Tanger',
+    'Luxury Store Morocco',
+    'Fashion Boutique Tanger',
+    // French
+    'Mode de luxe Tanger',
+    'Vêtements de marque Tanger',
+    'Boutique Gucci Maroc',
+    'Boutique Louis Vuitton Maroc',
+    'Marques de luxe Maroc',
+    'Vêtements haut de gamme Tanger',
+    'Boutique de luxe Maroc',
+    'Mode premium Tanger',
+    // Darija (transliterated for SEO)
+    'luks moda tanger',
+    'hwayej brand tanger',
+    'mahat lmarkat l3alamia maroc',
+    'boutique Gucci maroc',
+    'boutique LV maroc',
+    'malabes luks tanger'
+  ],
+  metadataBase: new URL('https://goldbrand2.vercel.app'),
   icons: [{ rel: 'icon', url: '/favicon.ico' }],
   openGraph: {
-    title: 'Gold Brand - Luxury Fashion Store in Tanger',
-    description: 'Discover luxury fashion at Gold Brand. Shop premium clothing, accessories, and more with exceptional quality and style.',
-    url: 'https://goldbrand.com',
+    title: 'Gold Brand - Boutique de Mode de Luxe à Tanger',
+    description:
+      'Boutique de mode de luxe à Tanger avec Gucci, Louis Vuitton, MyBrand et plus. 📲 +212 609-153518 📍 Rond point Kricket Boubana, الرهراه طنجة.',
+    url: 'https://goldbrand2.vercel.app',
     siteName: 'Gold Brand',
     images: [
       {
-        url: '/img/mainPic1.webp',
+        url: '/mainPic1.webp',
         width: 1200,
         height: 630,
         alt: 'Gold Brand Homepage',
       },
     ],
-    locale: 'en_US',
+    locale: 'fr_FR',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Gold Brand - Luxury Fashion Store',
-    description: 'Discover luxury fashion at Gold Brand. Shop premium clothing, accessories, and more with exceptional quality and style.',
-    images: ['/img/mainPic1.webp'],
+    title: 'Gold Brand - Boutique de Mode de Luxe',
+    description:
+      'Boutique de mode de luxe à Tanger. Gucci, Louis Vuitton, MyBrand & plus. 📲 +212 609-153518 📍 Rond point Kricket Boubana, الرهراه طنجة.',
+    images: ['/mainPic1.webp'],
   },
   robots: {
     index: true,
@@ -54,7 +84,8 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-}
+};
+
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const authResult = await verifyAuth()

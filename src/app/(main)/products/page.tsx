@@ -1,6 +1,12 @@
 import type { Product } from '../../../types/product';
 import ProductClient from '../../../components/product/ProductClient';
 import { Suspense } from 'react';
+import { type Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Products',
+  description: 'Browse our collection of products. Find the perfect item for you.',
+}
 
 async function getProducts() {
   try {

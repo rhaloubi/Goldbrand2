@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/admin', '/admin/*'],
     },
-    sitemap: 'https://goldbrand.com/sitemap.xml',
+    sitemap: 'https://goldbrand2.vercel.app/sitemap.xml',
   }
 }
