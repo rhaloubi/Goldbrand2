@@ -1,6 +1,7 @@
 'use server'
 
 import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
 
 export async function verifyAuth() {
   const cookieStore = await cookies()
@@ -32,4 +33,19 @@ export async function verifyAuth() {
     console.error('Auth verification error:', error)
     return null
   }
+}
+
+export async function authMiddleware(request: Request) {
+  const pathname = new URL(request.url).pathname
+  const isAuthPage = pathname.startsWith('/profile') || pathname.startsWith('/wishlist')
+
+  if (isAuthPage) {
+    const auth = await verifyAuth()
+    
+    if (!auth) {
+      return NextResponse.redirect(new URL('/login', request.url))
+    }
+  }
+
+  return NextResponse.next()
 }
