@@ -1,5 +1,12 @@
 import Image from 'next/image';
 import LoginForm from '~/components/auth/loginForm';
+import { type Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Login ',
+  description: 'Sign in to your Gold Brand account to access your profile, orders, and wishlist.',
+}
+
 const Login = () => {
 
     return (
