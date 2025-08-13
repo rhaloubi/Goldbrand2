@@ -84,9 +84,11 @@ export default function EditProductPage({ params }: PageProps) {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target
+    const processedValue = id === 'category' ? value.toLowerCase().trim() : value
+
     setFormData(prev => ({
       ...prev,
-      [id]: value
+      [id]: processedValue 
     }))
   }
 
