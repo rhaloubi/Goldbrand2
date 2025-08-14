@@ -2,7 +2,6 @@
 import "../styles/globals.css";
 import { type Metadata } from "next";
 import { Geist } from "next/font/google";
-
 export const metadata: Metadata = {
   title: {
     default: 'Gold Brand - Boutique de Mode de Luxe à Tanger',
@@ -75,6 +74,7 @@ export const metadata: Metadata = {
     },
   },
 };
+
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist-sans",

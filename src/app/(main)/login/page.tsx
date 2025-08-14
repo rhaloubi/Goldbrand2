@@ -3,7 +3,7 @@ import LoginForm from '~/components/auth/loginForm';
 import { type Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Login ',
+  title: 'Login | Gold Brand',
   description: 'Sign in to your Gold Brand account to access your profile, orders, and wishlist.',
 }
 

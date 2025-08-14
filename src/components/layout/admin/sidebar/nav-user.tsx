@@ -48,12 +48,14 @@ export function NavUser({ user }: NavUserProps) {
   const { isMobile } = useSidebar();
   const router = useRouter();
 
-  const handleLogout = async () => {
+    const handleLogout = async () => {
     try {
-      Cookies.remove('authToken', { path: '/admin' });
-      router.push("/");
+      Cookies.remove('authToken', { path: '/' });
+      void router.push("/admin");
     } catch (error) {
-      console.error("Logout failed:", error);
+      if (error instanceof Error) {
+        console.error("Logout failed:", error.message);
+      }
     }
   };
 
