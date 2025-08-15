@@ -1,11 +1,13 @@
 import { type NextRequest } from 'next/server';
 import { deleteProduct, getProduct, updateProduct } from '~/server/controllers/productController';
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }): Promise<Response> {
-  return await getProduct(params.id);
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const resolvedParams = await params;
+  return await getProduct(resolvedParams.id);
 }
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }): Promise<Response> {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const resolvedParams = await params;
   const formData = await req.formData();
   const body: Record<string, any> = {};
 
@@ -37,10 +39,11 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   if (body.quantity) body.quantity = parseInt(body.quantity);
 
   const headers = { authorization: req.headers.get('authorization') };
-  return await updateProduct(params.id, body, { authorization: headers.authorization ?? undefined });
+  return await updateProduct(resolvedParams.id, body, { authorization: headers.authorization ?? undefined });
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }): Promise<Response> {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const resolvedParams = await params;
   const headers = { authorization: req.headers.get('authorization') };
-  return await deleteProduct(params.id, { authorization: headers.authorization ?? undefined });
+  return await deleteProduct(resolvedParams.id, { authorization: headers.authorization ?? undefined });
 }

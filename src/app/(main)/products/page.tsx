@@ -1,34 +1,16 @@
-import type { Product } from '../../../types/product';
 import ProductClient from '../../../components/product/ProductClient';
 import { Suspense } from 'react';
 import { type Metadata } from 'next'
+import { fetchProducts } from "~/lib/fetchProducts"; // Adjust path if needed
 
+// Replace the getProducts function
 export const metadata: Metadata = {
   title: 'Products',
   description: 'Browse our collection of products. Find the perfect item for you.',
 }
 
 async function getProducts() {
-  try {
-
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-    const response = await fetch(`${baseUrl}/api/products`, {
-      cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-    
-    if (!response.ok) {
-      throw new Error(`Failed to fetch products: ${response.status}`);
-    }
-    
-    const jsonResponse = await response.json();
-    return jsonResponse.data || [];
-  } catch (error) {
-    console.error('Fetch error:', error);
-    return [];
-  }
+  return await fetchProducts();
 }
 
 export default async function AllProductsPage() {

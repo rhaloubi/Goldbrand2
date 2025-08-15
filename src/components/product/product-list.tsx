@@ -3,7 +3,7 @@
 import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
-import { useParams, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { gsap } from "gsap"
 import { toast } from "sonner"
 import { Button } from "~/components/ui/button"
@@ -23,6 +23,12 @@ interface Product {
   sku: string
   details: string
   created_at: string
+}
+
+interface ProductPageProps {
+  initialProduct: Product | null
+  initialError: string | null
+  productId: string
 }
 
 const ProductPageSkeleton = () => (
@@ -105,15 +111,13 @@ const Accordion = ({ title, children }: { title: string; children: React.ReactNo
   )
 }
 
-export default function ProductPage() {
-  const params = useParams()
+export default function ProductPage({ initialProduct, initialError, productId }: ProductPageProps) {
   const router = useRouter()
-  const id = params?.id as string
-  const [product, setProduct] = useState<Product | null>(null)
+  const [product, setProduct] = useState<Product | null>(initialProduct)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [selectedSize, setSelectedSize] = useState("")
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(!initialProduct && !initialError)
+  const [error, setError] = useState<string | null>(initialError)
   const [currentImageLoaded, setCurrentImageLoaded] = useState(false)
   const timerLineRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
@@ -126,12 +130,10 @@ export default function ProductPage() {
   const allSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"]
 
   const fetchProduct = async () => {
-    if (!id) return
-
     try {
       setLoading(true)
       setError(null)
-      const response = await fetch(`/api/products/${id}`)
+      const response = await fetch(`/api/products/${productId}`)
       const data = await response.json()
 
       if (data.success) {
@@ -149,8 +151,10 @@ export default function ProductPage() {
   }
 
   useEffect(() => {
-    fetchProduct()
-  }, [id])
+    if (!initialProduct && !initialError) {
+      fetchProduct()
+    }
+  }, [productId, initialProduct, initialError])
 
 
 

@@ -10,6 +10,7 @@ import { Card } from "~/components/ui/card"
 import { Skeleton } from "~/components/ui/skeleton"
 import { Button } from "~/components/ui/button"
 import AnimatedText from "../animation/textbottom"
+import { fetchProducts } from "~/lib/fetchProducts"; // Adjust path if needed
 
 gsap.registerPlugin(Draggable)
 
@@ -31,30 +32,23 @@ const TshirtsSection: React.FC = () => {
   const draggableRef = useRef<Draggable[]>([])
   const router = useRouter()
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProductsCallback = useCallback(async () => {
     try {
-      setLoading(true)
-      setError(null)
-      const res = await fetch("/api/products")
-      const data = await res.json()
-
-      if (data.success) {
-        const filtered = data.data.filter((product: Product) => product.category === "t-shirt")
-        setProducts(filtered.slice(0, 8))
-      } else {
-        setError("Failed to load T-shirts")
-      }
+      setLoading(true);
+      setError(null);
+      const filtered = await fetchProducts({ category: "t-shirt", limit: 8 });
+      setProducts(filtered);
     } catch (error) {
-      console.error("Failed to fetch products:", error)
-      setError("Failed to load T-shirts")
+      console.error("Failed to fetch products:", error);
+      setError("Failed to load T-shirts");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    fetchProducts()
-  }, [fetchProducts])
+    fetchProductsCallback();
+  }, [fetchProductsCallback]);
 
   useEffect(() => {
     if (containerRef.current && products.length > 0) {
