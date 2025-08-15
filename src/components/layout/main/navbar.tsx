@@ -170,17 +170,8 @@ const Navbar = () => {
                 onMouseEnter={() => handleMouseEnter('Men')}
                 onMouseLeave={handleMouseLeave}
                 >
-                 <Link   href="/AllProducts" 
-                      onClick={(e) => {
-                        // Set the selected gender to 'kids'
-                        localStorage.setItem('selectedGender', 'male');
-                        
-                        // Check if the current page is already '/AllProducts'
-                        if (window.location.pathname === '/AllProducts') {
-                          e.preventDefault(); // Prevent default navigation
-                          window.location.reload(); // Manually reload the page
-                        }
-                      }}   className="link-click">
+                 <Link   href="/products?gender=male" 
+                      className="link-click">
                     <div className="link-content">
                     <div className="link-text">
                         <span>Men</span>
@@ -200,15 +191,9 @@ const Navbar = () => {
                         onMouseEnter={() => handleMouseEnter('product')}
                         onMouseLeave={handleMouseLeave}
                     >
-                        <Link   href="/AllProducts" 
-                      onClick={(e) => {
-                        
-                        // Check if the current page is already '/AllProducts'
-                        if (window.location.pathname === '/AllProducts') {
-                          e.preventDefault(); // Prevent default navigation
-                          window.location.reload(); // Manually reload the page
-                        }
-                      }}  className="link-click">
+                        <Link   href="/products" 
+                    
+                        className="link-click">
                         <div className="link-content">
                             <div className="link-text">
                             <span>Product</span>
@@ -229,17 +214,7 @@ const Navbar = () => {
                     onMouseLeave={handleMouseLeave}
                   >
                     <Link 
-                      href="/AllProducts" 
-                      onClick={(e) => {
-                        // Set the selected gender to 'kids'
-                        localStorage.setItem('selectedGender', 'kids');
-                        
-                        // Check if the current page is already '/AllProducts'
-                        if (window.location.pathname === '/AllProducts') {
-                          e.preventDefault(); // Prevent default navigation
-                          window.location.reload(); // Manually reload the page
-                        }
-                      }}  
+                      href="/products?gender=kids"  
                       className="link-click"
                     >
                       <div className="link-content">
@@ -262,17 +237,12 @@ const Navbar = () => {
                             onMouseEnter={() => handleMouseEnter('New Arrivals')}
                             onMouseLeave={handleMouseLeave}
                         >
-                            <Link href="/AllProducts"   onClick={(e) => {
-                        // Check if the current page is already '/AllProducts'
-                        if (window.location.pathname === '/AllProducts') {
-                          e.preventDefault(); // Prevent default navigation
-                          window.location.reload(); // Manually reload the page
-                        }
-                      }}   className="link-click">
+                            <Link href="/"
+                            className="link-click">
                             <div className="link-content">
                                 <div className="link-text">
-                                <span>New Arrivals</span>
-                                <span className="duplicate">New Arrivals</span>
+                                <span>Home</span>
+                                <span className="duplicate">Home</span>
                                 </div>
                             </div>
                             </Link>

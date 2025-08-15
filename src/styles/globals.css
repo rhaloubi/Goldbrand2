@@ -180,24 +180,29 @@ html.lenis body {
 [data-sonner-toaster] * {
   will-change: transform;
 }
-
-/* Custom Scrollbar */
+/* Default scrollbar - hidden/minimal */
 ::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+/* Custom scrollbar for specific elements */
+.custom-scrollbar::-webkit-scrollbar {
   width: 3px;
   background-color: transparent;
 }
 
-::-webkit-scrollbar-track {
+.custom-scrollbar::-webkit-scrollbar-track {
   background-color: #5d4343;
   margin-top: 10rem; 
   margin-bottom: 10rem; 
 }
 
-::-webkit-scrollbar-thumb {
+.custom-scrollbar::-webkit-scrollbar-thumb {
   background: #e1c32e;
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #e0bf19;
 }

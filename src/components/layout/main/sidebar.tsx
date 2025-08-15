@@ -197,7 +197,7 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }
           onScroll={handleScrollContainerScroll}
           onWheel={handleWheel}
           ref={scrollContainerRef}
-          className="flex-1 overflow-y-auto"
+          className="flex-1 overflow-y-auto custom-scrollbar"
         >
           <div className="p-4 space-y-4">
             {cartItems.map((item) => (

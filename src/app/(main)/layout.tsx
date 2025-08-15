@@ -44,10 +44,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       
       <ReactLenis root>
         <Template>
-          <div className="scrollbar" data-scrollbar="" data-scrollbar-drag="false">
-            <div className="thumb" data-scrollbar-thumb="" data-scrollbar-thumb-height="variable" />
-          </div>
-          <main className="main bg-black" id="main" data-barba="container" data-barba-namespace="home">
+          <main className="main bg-black custom-scrollbar" id="main" data-barba="container" data-barba-namespace="home">
             <Header />
             <div className="main-wrap" id="main-wrap" data-scroll-container="">
               {children}
