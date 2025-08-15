@@ -26,7 +26,7 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const loadCart = () => {
+    const loadCart = (isInitialLoad = false) => {
       const storedCart = sessionStorage.getItem("cartItems")
       const storedTimestamp = sessionStorage.getItem("cartTimestamp")
       const now = Date.now()
@@ -48,14 +48,21 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }
           setCartItemCount(0)
         }
       }
-      setIsInitialized(true)
+      
+      if (isInitialLoad) {
+        setIsInitialized(true)
+      }
     }
 
-    loadCart()
-    window.addEventListener("cartUpdated", loadCart)
+    // Initial load - don't dispatch events
+    loadCart(true)
+    
+    // Listen for cart updates from other components
+    const handleCartUpdate = () => loadCart(false)
+    window.addEventListener("cartUpdated", handleCartUpdate)
 
     return () => {
-      window.removeEventListener("cartUpdated", loadCart)
+      window.removeEventListener("cartUpdated", handleCartUpdate)
     }
   }, [])
 
@@ -174,9 +181,8 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }
       <div
         ref={ref}
         onWheel={handleWheel}
-        className={`fixed right-0 top-0 h-full w-full md:w-3/5 bg-black border-l border-white flex flex-col z-[9000] md:transform-none md:translate-x-0 ${
-          isVisible ? 'translate-x-100' : 'translate-x-full'
-        }`}
+        className="fixed right-0 top-0 h-full w-full md:w-3/5 bg-black border-l border-white flex flex-col z-[9000] md:transform-none md:translate-x-0"
+        style={{ transform: "translateX(100%)", zIndex: "9000" }}
       >
         {/* Header */}
         <div className="flex justify-between items-center px-4 py-6 border-b border-white flex-shrink-0">

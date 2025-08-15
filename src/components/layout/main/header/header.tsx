@@ -130,7 +130,7 @@ const Header = () => {
   return (
     <div className="flex bg-black text-white">
       <header>
-        <div className="main-nav-bar">
+        <div className="main-nav-bar" style={{ mixBlendMode: "difference" }}>
           <div className="row">
             <nav aria-label="Navigation Desktop">
               <ul>

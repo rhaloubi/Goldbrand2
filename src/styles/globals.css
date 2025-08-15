@@ -181,3 +181,23 @@ html.lenis body {
   will-change: transform;
 }
 
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 3px;
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #5d4343;
+  margin-top: 10rem; 
+  margin-bottom: 10rem; 
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e1c32e;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e0bf19;
+}
