@@ -1,255 +1,201 @@
 "use client"
-import { useState, useEffect, forwardRef } from "react"
-import Link from "next/link"
+
+import { useState, forwardRef } from "react"
 import Image from "next/image"
+import Link from "next/link"
+import { Button } from "~/components/ui/button"
+import { X, Minus, Plus } from "lucide-react"
 
 interface CartItem {
   id: string
   name: string
-  price: string
-  image?: string // Added optional image property
-  images: { image_url: string }[]
-  sizes: { size: string; size_type: "ALPHA" | "NUMERIC" }[]
-  size: string // Added missing size property
+  price: number
+  image: string
+  size: string
   quantity: number
 }
 
-interface Product {
-  id: string
-  name: string
-  price: string
-  image: string
-  images: { image_url: string }[]
-  sizes: { size: string; size_type: "ALPHA" | "NUMERIC" }[]
-  gender: string
-}
-
-interface SidebarProps {
+interface CartSidebarProps {
   isVisible: boolean
   onClose: () => void
 }
 
-const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }, ref) => {
-  const [cartItems, setCartItems] = useState<CartItem[]>([])
-  const [cartItemCount, setCartItemCount] = useState(0)
+// Mock cart data
+const mockCartItems: CartItem[] = [
+  {
+    id: "1",
+    name: "CHI SALWA",
+    price: 100.0,
+    image: "/placeholder.svg?height=100&width=100",
+    size: "XL",
+    quantity: 1,
+  },
+  {
+    id: "2",
+    name: "URBAN RUNNER",
+    price: 85.5,
+    image: "/placeholder.svg?height=100&width=100",
+    size: "L",
+    quantity: 2,
+  },
+  {
+    id: "3",
+    name: "CLASSIC COMFORT",
+    price: 120.0,
+    image: "/placeholder.svg?height=100&width=100",
+    size: "M",
+    quantity: 1,
+  },
+  {
+    id: "4",
+    name: "SPORT ELITE",
+    price: 95.0,
+    image: "/placeholder.svg?height=100&width=100",
+    size: "XL",
+    quantity: 3,
+  },
+  {
+    id: "5",
+    name: "STREET STYLE",
+    price: 110.0,
+    image: "/placeholder.svg?height=100&width=100",
+    size: "L",
+    quantity: 1,
+  },
+  {
+    id: "6",
+    name: "PREMIUM WALK",
+    price: 150.0,
+    image: "/placeholder.svg?height=100&width=100",
+    size: "M",
+    quantity: 2,
+  },
+]
 
-  useEffect(() => {
-    const loadCart = () => {
-      const storedCart = sessionStorage.getItem("cartItems")
-      const storedTimestamp = sessionStorage.getItem("cartTimestamp")
-      const now = Date.now()
-      const expirationTime = 24 * 60 * 60 * 1000 // 24 hours
+const CartSidebar = forwardRef<HTMLDivElement, CartSidebarProps>(({ isVisible, onClose }, ref) => {
+  const [cartItems, setCartItems] = useState<CartItem[]>(mockCartItems)
 
-      if (storedCart && storedTimestamp) {
-        const timestamp = Number.parseInt(storedTimestamp, 10)
-        if (now - timestamp < expirationTime) {
-          const items = JSON.parse(storedCart).map((item: CartItem) => ({
-            ...item,
-            quantity: item.quantity || 1,
-          }))
-          setCartItems(items)
-          setCartItemCount(items.length)
-        } else {
-          sessionStorage.removeItem("cartItems")
-          sessionStorage.removeItem("cartTimestamp")
-          setCartItems([])
-          setCartItemCount(0)
-        }
-      }
-    }
-
-    loadCart()
-    window.addEventListener("cartUpdated", loadCart)
-
-    return () => {
-      window.removeEventListener("cartUpdated", loadCart)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (cartItems.length > 0) {
-      sessionStorage.setItem("cartItems", JSON.stringify(cartItems))
-      sessionStorage.setItem("cartTimestamp", Date.now().toString())
-    }
-  }, [cartItems])
-
-  useEffect(() => {
-    if (isVisible) {
-      document.body.style.overflow = "hidden"
-      document.body.style.paddingRight = "15px" // Prevent layout shift
-    } else {
-      document.body.style.overflow = ""
-      document.body.style.paddingRight = ""
-    }
-
-    return () => {
-      document.body.style.overflow = ""
-      document.body.style.paddingRight = ""
-    }
-  }, [isVisible])
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (ref && "current" in ref && ref.current && !ref.current.contains(event.target as Node)) {
-        onClose()
-      }
-    }
-
-    if (isVisible) {
-      document.addEventListener("mousedown", handleClickOutside)
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [isVisible, onClose, ref])
-
-  const handleRemove = (id: string, size: string) => {
-    const updatedCartItems = cartItems.filter((item) => !(item.id === id && item.size === size))
-    setCartItems(updatedCartItems)
-    setCartItemCount(updatedCartItems.length)
-
-    // Update session storage
-    if (updatedCartItems.length > 0) {
-      sessionStorage.setItem("cartItems", JSON.stringify(updatedCartItems))
-      sessionStorage.setItem("cartTimestamp", Date.now().toString())
-    } else {
-      sessionStorage.removeItem("cartItems")
-      sessionStorage.removeItem("cartTimestamp")
-    }
-
-    // Dispatch custom event to notify other components
-    window.dispatchEvent(new CustomEvent("cartUpdated"))
-  }
-
-  const handleQuantityChange = (id: string, size: string, change: number) => {
-    setCartItems((prevItems) => {
-      return prevItems.map((item) => {
-        if (item.id === id && item.size === size) {
+  const handleQuantityChange = (id: string, change: number) => {
+    setCartItems((prevItems) =>
+      prevItems.map((item) => {
+        if (item.id === id) {
           const newQuantity = Math.max(1, Math.min(10, item.quantity + change))
           return { ...item, quantity: newQuantity }
         }
         return item
-      })
-    })
+      }),
+    )
   }
 
-  const totalPrice = cartItems
-    .reduce((total, item) => total + Number.parseFloat(item.price) * item.quantity, 0)
-    .toFixed(2)
+  const handleRemove = (id: string) => {
+    setCartItems((prevItems) => prevItems.filter((item) => item.id !== id))
+  }
+
+  const totalPrice = cartItems.reduce((total, item) => total + item.price * item.quantity, 0).toFixed(2)
+
+  if (!isVisible) return null
 
   return (
     <>
-      {isVisible && <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[8999]" onClick={onClose} />}
+      {/* Backdrop */}
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[8999]" onClick={onClose} />
 
+      {/* Sidebar */}
       <div
         ref={ref}
-      className="fixed bg-black border-l h-full right-0 border-white flex flex-col md:flex-row w-full md:w-3/5 md:transform-none md:translate-x-0 overflow-hidden"
-      style={{ transform: "translateX(100%)", zIndex: "9000" }}
+        className="fixed right-0 top-0 h-full w-full md:w-3/5 bg-black border-l border-white flex flex-col z-[9000]"
       >
-        {/* Right section - YOUR BAG */}
-        <div className="w-full flex flex-col bg-black md:order-2 relative h-full">
-          <div className="flex justify-between items-center p-4 md:p-4 border-b border-white flex-shrink-0">
-            <h3 className="text-xl text-white font-bold mb-4" style={{ fontSize: "36px" }}>
-              CART :
-            </h3>
-            <button onClick={onClose} className="text-[#F9D00F] hover:underline">
-              <span className="text-white hover:text-[#F9D00F] text-[20px]">Close</span>
-            </button>
-          </div>
+        {/* Header */}
+        <div className="flex justify-between items-center p-4 border-b border-white flex-shrink-0">
+          <h3 className="text-white font-bold text-4xl">CART :</h3>
+          <Button
+            variant="ghost"
+            onClick={onClose}
+            className="text-white hover:text-yellow-400 hover:bg-transparent text-xl"
+          >
+            Close
+          </Button>
+        </div>
 
-          <div className="flex-1 overflow-hidden flex flex-col">
-            <div className="flex-1 overflow-y-auto p-4">
-              <div className="pb-32">
-                {cartItems.map((item) => (
-                  <div
-                    key={`${item.id}-${item.size}`}
-                    className="flex items-center border-b border-white pr-6 pl-4 md:px-8 py-3 justify-between"
-                  >
-                    <Image
-                      src={item.images?.[0]?.image_url || item.image || "/placeholder.svg"}
-                      alt={item.name}
-                      width={100}
-                      height={100}
-                      loading="lazy" // Lazy load
-                      sizes="(max-width: 768px) 100vw, 35vw"
-                      className="w-[87px] h-[91px] md:w-[91px] md:h-[95px] border border-gray-600 object-cover"
-                    />
-                    <div className="flex-1 ml-4">
-                      <h3 className="font-semibold text-white text-lg md:text-[25px]">{item.name}</h3>
-                      <p className="text-sm md:text-[16px] text-gray-400">Size: {item.size}</p>
-                      <div className="text-lg text-white font-semibold">
-                        <span className="text-xl">DH {(Number.parseFloat(item.price) * item.quantity).toFixed(2)}</span>
-                      </div>
+        {/* Cart Items */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="p-4 space-y-4">
+            {cartItems.map((item) => (
+              <div key={item.id} className="flex items-center border-b border-white pb-4 gap-4">
+                {/* Product Image */}
+                <Image
+                  src={item.image || "/placeholder.svg"}
+                  alt={item.name}
+                  width={87}
+                  height={91}
+                  className="w-[87px] h-[91px] border border-gray-600 object-cover flex-shrink-0"
+                />
 
-                      {/* Quantity Counter */}
-                      <div className="flex items-center mt-2">
-                        <button
-                          onClick={() => handleQuantityChange(item.id, item.size, -1)}
-                          className="px-2 py-1 bg-gray-700 text-white rounded-l-md"
-                          disabled={item.quantity <= 1}
-                        >
-                          -
-                        </button>
-                        <span className="px-4 py-1 text-white bg-gray-800">{item.quantity}</span>
-                        <button
-                          onClick={() => handleQuantityChange(item.id, item.size, 1)}
-                          className="px-2 py-1 bg-gray-700 text-white rounded-r-md"
-                          disabled={item.quantity >= 10}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => handleRemove(item.id, item.size)}
-                      className="text-gray-400 hover:text-red-500"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth="2"
-                        stroke="currentColor"
-                        className="w-6 h-6"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
+                {/* Product Details */}
+                <div className="flex-1">
+                  <h3 className="font-semibold text-white text-2xl">{item.name}</h3>
+                  <p className="text-gray-400 text-base">Size: {item.size}</p>
+                  <div className="text-white font-semibold text-xl mt-1">
+                    DH {(item.price * item.quantity).toFixed(2)}
                   </div>
-                ))}
+
+                  {/* Quantity Controls */}
+                  <div className="flex items-center mt-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleQuantityChange(item.id, -1)}
+                      disabled={item.quantity <= 1}
+                      className="px-2 py-1 bg-gray-700 text-white rounded-l-md hover:bg-gray-600 rounded-r-none"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </Button>
+                    <span className="px-4 py-1 text-white bg-gray-800 border-y border-gray-600">{item.quantity}</span>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleQuantityChange(item.id, 1)}
+                      disabled={item.quantity >= 10}
+                      className="px-2 py-1 bg-gray-700 text-white rounded-r-md hover:bg-gray-600 rounded-l-none"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Remove Button */}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleRemove(item.id)}
+                  className="text-gray-400 hover:text-red-500 hover:bg-transparent p-1"
+                >
+                  <X className="w-6 h-6" />
+                </Button>
               </div>
-            </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Checkout Section */}
+        <div className="bg-black p-4 border-t border-white flex-shrink-0">
+          <div className="flex justify-between items-center border-b border-white pb-4 mb-4">
+            <p className="text-white text-2xl font-semibold">CHECKOUT :</p>
+            <p className="text-white text-2xl font-semibold">DH {totalPrice}</p>
           </div>
 
-          {/* Checkout Section */}
-          <div className="w-full bg-black p-4 border-t border-white flex-shrink-0">
-            <div className="flex justify-between items-center p-3 sm:p-3 border-b border-white text-white text-lg font-semibold mb-4">
-              <p className="text-white" style={{ fontSize: "26px" }}>
-                CHECKOUT :
-              </p>
-              <p className="text-white" style={{ fontSize: "26px" }}>
-                DH {totalPrice}
-              </p>
-            </div>
+          <div className="flex flex-col sm:flex-row gap-4 justify-between">
+            <Button
+              asChild
+              variant="secondary"
+              className="bg-gray-800 hover:bg-gray-600 border border-gray-600 text-white rounded-full px-6 py-2 text-xl"
+            >
+              <Link href="/products">CONTINUE SHOPPING</Link>
+            </Button>
 
-            <div className="flex flex-row p-2 sm:p-0 justify-between">
-              <Link
-                href="/products"
-                className="py-2 px-4 bg-gray-800 hover:bg-gray-600 border sm:mx-2 border-gray-600 text-white rounded-md mb-4 sm:mb-2 md:mb-0"
-                style={{ borderRadius: "20px" }}
-              >
-                <span className="text-center text-[20px]">CONTINUE SHOPPING</span>
-              </Link>
-
-              <button
-                className="py-2 px-4 bg-yellow-500 text-center hover:bg-yellow-600 sm:mx-2 text-white font-bold rounded-md mb-4 sm:mb-2 md:mb-0"
-                style={{ borderRadius: "20px" }}
-              >
-                <span className="text-black text-[20px]">PROCEED TO CHECKOUT</span>
-              </button>
-            </div>
+            <Button className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-full px-6 py-2 text-xl">
+              PROCEED TO CHECKOUT
+            </Button>
           </div>
         </div>
       </div>
@@ -257,6 +203,6 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({ isVisible, onClose }
   )
 })
 
-Sidebar.displayName = "Sidebar"
+CartSidebar.displayName = "CartSidebar"
 
-export default Sidebar
+export default CartSidebar
