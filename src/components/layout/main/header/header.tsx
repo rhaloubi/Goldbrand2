@@ -158,7 +158,7 @@ const Header = () => {
 
                 <li className="link-logo">
                   <Link href="/" className="link-logo-click">
-                    <h1 className="text-white text-[25px] text-center md:text-[33px]">골드 브랜드</h1>
+                    <h1 className="text-white text-[25px] text-center md:text-[33px]">GoldBrands</h1>
                   </Link>
                 </li>
 
